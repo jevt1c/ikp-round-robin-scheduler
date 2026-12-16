@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" width="1000" height="440" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="440" fill="#ffffff"/>
+
+  <!-- Clients -->
+  <rect x="44" y="168" width="150" height="90" rx="6" fill="#e8f0fb" stroke="#4a6fa5"/>
+  <rect x="37" y="161" width="150" height="90" rx="6" fill="#e8f0fb" stroke="#4a6fa5"/>
+  <rect x="30" y="154" width="150" height="90" rx="6" fill="#e8f0fb" stroke="#4a6fa5" stroke-width="1.5"/>
+  <text x="105" y="190" text-anchor="middle" font-size="15" font-weight="bold">Client 1..M</text>
+  <text x="105" y="212" text-anchor="middle" font-size="12">jedna nit, blokirajući</text>
+  <text x="105" y="230" text-anchor="middle" font-size="12">zadatak po zadatak</text>
+
+  <!-- Scheduler -->
+  <rect x="300" y="70" width="400" height="330" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.5"/>
+  <text x="500" y="96" text-anchor="middle" font-size="16" font-weight="bold">Scheduler</text>
+  <rect x="330" y="115" width="340" height="110" rx="6" fill="#fff" stroke="#b58900"/>
+  <text x="500" y="140" text-anchor="middle" font-size="14" font-weight="bold">TS – jedina nit (select)</text>
+  <text x="500" y="162" text-anchor="middle" font-size="12">accept klijenata (port 5000) i Worker-a (port 5001)</text>
+  <text x="500" y="180" text-anchor="middle" font-size="12">prijem TASK, ACK → izbor Worker-a → slanje TASK</text>
+  <text x="500" y="198" text-anchor="middle" font-size="12">prijem RESULT, ACK → prosleđivanje klijentu</text>
+  <rect x="330" y="250" width="160" height="120" rx="6" fill="#fff" stroke="#888" stroke-dasharray="5,3"/>
+  <text x="410" y="275" text-anchor="middle" font-size="13" font-weight="bold">Lista Worker-a</text>
+  <text x="410" y="297" text-anchor="middle" font-size="12">id, soket,</text>
+  <text x="410" y="315" text-anchor="middle" font-size="12">broj urađenih zadataka</text>
+  <rect x="510" y="250" width="160" height="120" rx="6" fill="#fff" stroke="#888" stroke-dasharray="5,3"/>
+  <text x="590" y="275" text-anchor="middle" font-size="13" font-weight="bold">Lista zadataka</text>
+  <text x="590" y="297" text-anchor="middle" font-size="12">id zadatka,</text>
+  <text x="590" y="315" text-anchor="middle" font-size="12">soket klijenta</text>
+  <line x1="410" y1="225" x2="410" y2="250" stroke="#888" stroke-dasharray="4,3"/>
+  <line x1="590" y1="225" x2="590" y2="250" stroke="#888" stroke-dasharray="4,3"/>
+
+  <!-- Worker -->
+  <rect x="814" y="168" width="150" height="90" rx="6" fill="#e9f5e9" stroke="#3c8d3c"/>
+  <rect x="807" y="161" width="150" height="90" rx="6" fill="#e9f5e9" stroke="#3c8d3c"/>
+  <rect x="800" y="154" width="150" height="90" rx="6" fill="#e9f5e9" stroke="#3c8d3c" stroke-width="1.5"/>
+  <text x="875" y="190" text-anchor="middle" font-size="15" font-weight="bold">Worker 1..N</text>
+  <text x="875" y="212" text-anchor="middle" font-size="12">jedna nit,</text>
+  <text x="875" y="230" text-anchor="middle" font-size="12">jedan zadatak u isto vreme</text>
+
+  <!-- Arrows client <-> scheduler -->
+  <line x1="180" y1="180" x2="328" y2="150" stroke="#333" marker-end="url(#a)"/>
+  <text x="250" y="150" text-anchor="middle" font-size="12">TASK, ACK</text>
+  <line x1="328" y1="200" x2="182" y2="225" stroke="#333" marker-end="url(#a)"/>
+  <text x="250" y="232" text-anchor="middle" font-size="12">ACK, RESULT</text>
+
+  <!-- Arrows scheduler <-> worker -->
+  <line x1="672" y1="150" x2="798" y2="180" stroke="#333" marker-end="url(#a)"/>
+  <text x="735" y="150" text-anchor="middle" font-size="12">TASK, ACK</text>
+  <line x1="798" y1="225" x2="672" y2="200" stroke="#333" marker-end="url(#a)"/>
+  <text x="735" y="232" text-anchor="middle" font-size="12">REGISTER,</text>
+  <text x="735" y="247" text-anchor="middle" font-size="12">ACK, RESULT</text>
+</svg>
