@@ -9,6 +9,7 @@ Ovaj fajl prati projekat modul po modul. Za svaki modul postoji objašnjenje, pi
 4. ThreadPool
 5. Net i Protocol – mreža i aplikativni protokol
 6. Scheduler
+7. Worker
 
 ---
 
@@ -770,3 +771,105 @@ Ove vežbe se rade kada budu gotovi Worker i Client.
 **B – pokvari Round Robin:** u `WorkerList::Dispatch` promeni `<` u `<=` i ponovi A sa kratkim zadacima. U ispisu `Zadatak N -> Worker M` vidi se da redosled više nije W1, W2, W3. Vrati `<`.
 
 **C – nema Worker-a:** pokreni samo Scheduler i Client, pa pošalji zadatak. Client dobija `ACK`, a Scheduler ispisuje `Nema slobodnog Worker-a, zadatak 1 ceka`. Sada pokreni Worker: zadatak odmah odlazi i Client dobija rezultat.
+
+---
+
+## 7. Worker
+
+Fajlovi: `Worker/` (`main.cpp`, `Worker.h/.cpp`, `TaskExecutor.h/.cpp`).
+
+Worker je mnogo jednostavniji od Scheduler-a. Ima jednu vezu (ka Scheduler-u), jednu nit za prijem i thread pool. Skoro sve teško je već urađeno u `ThreadPool`-u iz poglavlja 4.
+
+### 7.1 Niti
+
+| Nit | Funkcija | Šta čeka kada nema posla |
+|---|---|---|
+| main | `main` → `Start`, `Run`, `Stop` | `stopEvent_` (100 ms), pa proveri taster |
+| TRecv | `RunReceiveThread` | `select` na soketu (100 ms) |
+| T1…Tn | `ThreadPool::ThreadMain` → `ExecuteJob` | semafor reda u pool-u |
+
+### 7.2 Prijava – `Worker::Start`
+
+1. Napravi `stopEvent_` i `sendLock_`.
+2. **Napravi thread pool pre prijave.** Čim Scheduler potvrdi `REGISTER`, TD može da pošalje `TASK`, pa pool mora već da postoji.
+3. `NetConnect`, pa `NetSetNoDelay`.
+4. Pošalje `REGISTER` i **sinhrono** sačeka `ACK(REGISTER)` (u istoj, main niti). TRecv još ne postoji, pa nema trke oko soketa i ne treba `sendLock_`.
+5. Tek tada pokrene TRecv.
+
+Ako bilo šta ne uspe, `Start` pozove `Stop` ili `Cleanup` i sve oslobodi. Isti princip kao kod Scheduler-a.
+
+### 7.3 TRecv – `RunReceiveThread`
+
+Za svaku poruku:
+- **`TASK`**: pošalje `ACK(TASK, id)`, pa `pool_.Submit(&m.task)`. Red pool-a čuva **kopiju** zadatka, pa `m` posle toga sme da se pregazi sledećom porukom.
+- **`ACK`** (potvrda za `RESULT`): samo ispis.
+- **`SHUTDOWN`**: gasi se. Scheduler je za sada ne šalje (vidi 6.9), ali Worker zna da je obradi.
+- `recv` = 0 ili greška: Scheduler je otišao, pa TRecv postavi `stopEvent_`, a to probudi main nit.
+
+TRecv koristi `select` sa timeout-om od 100 ms umesto da odmah zove blokirajući `recv`. Razlog je gašenje: blokirajući `recv` bi čekao zauvek, i `Stop` ne bi mogao da sačeka nit.
+
+### 7.4 Niti pool-a – `ExecuteJob` i `TaskExecutor`
+
+`ExecuteJob` je `JobHandler` iz poglavlja 4: pool ga poziva sa kopijom zadatka i sa `context`-om, a context je pokazivač na `Worker`. Funkcija:
+1. pozove `ExecuteTask` (računanje);
+2. pošalje `RESULT` pod `sendLock_`;
+3. poveća `tasksCompleted_`.
+
+Računanje je izdvojeno u `TaskExecutor`, koji ne zna ni za mrežu ni za niti. Zato može zasebno da se testira i lako se dodaje nova operacija (novi `case` u `ExecuteTask`).
+
+Tri detalja u `Sum`-u koja vredi znati:
+- **Petlja, a ne formula** `n(n+1)/2`: zadatak treba da troši procesor, da bi Round Robin imao šta da raspoređuje.
+- **Sabiranje u `uint64_t`**: prekoračenje neoznačenog broja je definisano (računa se po modulu 2⁶⁴), dok je kod označenog *nedefinisano ponašanje*. Za opsege iz zadataka do prekoračenja ionako ne dolazi.
+- **Uslov `if (i == end) break;`** umesto `i <= end` u zaglavlju petlje: za `end = INT64_MAX` uslov `i <= end` je uvek tačan, i petlja nikad ne bi stala.
+
+Na svakih 2²⁰ (oko milion) sabiranja proverava se `cancel_`. Bez toga bi gašenje usred zadatka `SUM 1..10000000000` čekalo desetine sekundi, jer `pool_.Shutdown()` čeka da niti završe.
+
+### 7.5 Brojanje aktivnih zadataka
+
+Scheduler broji aktivne zadatke Worker-a sam (`activeTasks`: +1 kad pošalje `TASK`, −1 kad stigne `RESULT`) i samo na osnovu toga bira Worker-a. Worker ne šalje svoje brojeve Scheduler-u, jer protokol to ne predviđa.
+
+Worker za sebe broji isto, samo radi ispisa (`s`):
+- **aktivnih** = primljeno − završeno;
+- od toga **u radu** = `pool_.BusyThreads()` (niti koje upravo računaju);
+- i **u redu** = `pool_.PendingJobs()` (čekaju slobodnu nit).
+
+Sa 4 niti i 6 zadataka: aktivnih 6, u radu 4, u redu 2. Scheduler za tog Worker-a takođe prikazuje 6. To je ono što specifikacija za dodatne poene traži: broj **aktivnih** zadataka, a ne broj niti.
+
+### 7.6 Uredno gašenje – `Worker::Stop`
+
+Redosled je bitan:
+1. `RequestStop`: postavi `cancel_ = 1` (računanje staje) i `stopEvent_` (TRecv izlazi posle najviše 100 ms).
+2. **Prvo se čeka TRecv**, pa tek onda gasi pool. Obrnuto bi bilo opasno: TRecv bi mogao da pozove `pool_.Submit` na redu koji je `Shutdown` već uništio (`Destroy`).
+3. `pool_.Shutdown()`: zaustavlja red i čeka niti.
+4. `Cleanup`: tek sada zatvara soket, jer ga do ovog trenutka koriste niti pool-a.
+
+Scheduler vidi zatvoren soket kao `recv` = 0 i uklanja Worker-a.
+
+### 7.7 Komande
+
+`Worker.exe [ip] [port] [broj_niti]` (podrazumevano `127.0.0.1 5001 4`). Komanda je jedan taster, bez Enter-a (`_kbhit` / `_getch` iz `conio.h`):
+- `s`: stanje;
+- `l`: uključuje ili isključuje ispis;
+- `q`: kraj.
+
+Zašto ovde nije `fgets` kao kod Scheduler-a? Worker mora da se ugasi i sam kada Scheduler ode. Main nit zato ne sme da bude blokirana čitanjem tastature, već čeka `stopEvent_` i između toga proverava taster.
+
+### Pitanja za odbranu
+
+1. Koje niti ima Worker i na čemu svaka čeka kada nema posla?
+2. Zašto se thread pool pravi pre slanja `REGISTER`?
+3. Zašto `Start` čeka `ACK(REGISTER)` bez `sendLock_`, a TRecv šalje `ACK` sa njim?
+4. Šta je „red zadataka u Worker-u“ iz dizajna i gde je u kodu? *(Odgovor: red unutar `ThreadPool`-a, `BlockingQueue` sa `RingBuffer`-om.)*
+5. Worker ima 4 niti i dobio je 7 zadataka. Koliko ih je aktivno, koliko u radu, a koliko u redu? Šta za njega prikazuje Scheduler?
+6. Zašto se `Sum` sabira u `uint64_t`? Zašto petlja nema uslov `i <= end`?
+7. Zašto se pri gašenju prvo čeka TRecv, pa tek onda gasi pool?
+8. Šta bi se desilo pri gašenju da `Sum` ne proverava `cancel_`?
+9. Kako Worker sazna da je Scheduler ugašen?
+
+### Vežba (oko 15 minuta)
+
+Radi se kada bude gotov Client.
+
+**A – više niti:** pokreni Scheduler, jedan Worker sa `1` niti i tri Client-a sa zadatkom `SUM 1..3000000000`. Izmeri koliko traje dok sva tri Client-a ne dobiju rezultat. Ponovi sa Worker-om sa `4` niti. Na procesoru sa 4 ili više jezgara drugi put treba da bude oko 3 puta brže.
+
+**B – gašenje usred posla:** pošalji dugačak zadatak i odmah pritisni `q` u Worker-u. Worker treba da se ugasi za manje od sekunde. Zatim u `TaskExecutor.cpp` privremeno obriši proveru `cancel` i ponovi: Worker sada čeka da zadatak završi. Vrati proveru.
