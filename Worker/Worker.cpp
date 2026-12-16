@@ -149,10 +149,14 @@ bool Worker::IsStopping() const
 
 void Worker::PrintStatus()
 {
+    /* Brojace menjaju druge niti (Interlocked), pa ih i citamo atomicno. */
+    LONG received = InterlockedCompareExchange(&tasksReceived_, 0, 0);
+    LONG completed = InterlockedCompareExchange(&tasksCompleted_, 0, 0);
+
     printf("---- Stanje ----\n");
-    printf("Primljeno zadataka: %ld, zavrseno: %ld\n", tasksReceived_, tasksCompleted_);
+    printf("Primljeno zadataka: %ld, zavrseno: %ld\n", received, completed);
     printf("Aktivnih: %ld (u radu: %ld, u redu: %zu), niti u pool-u: %d\n",
-           tasksReceived_ - tasksCompleted_, pool_.BusyThreads(), pool_.PendingJobs(), pool_.ThreadCount());
+           received - completed, pool_.BusyThreads(), pool_.PendingJobs(), pool_.ThreadCount());
     printf("----------------\n");
 }
 

@@ -10,6 +10,8 @@ Ovaj fajl prati projekat modul po modul. Za svaki modul postoji objašnjenje, pi
 5. Net i Protocol – mreža i aplikativni protokol
 6. Scheduler
 7. Worker
+8. Client
+9. Kako je sistem proveren
 
 ---
 
@@ -703,6 +705,17 @@ Posle izbora: `lastIndex_ = best`, `InterlockedIncrement(&w->activeTasks)`, pa s
 
 **Zašto je bezbedno osloboditi klijenta?** TR koristi pokazivač na `ClientEntry` *samo dok drži deljeni lock*. TK uklanja klijenta pod *isključivim* lock-om, a `AcquireSRWLockExclusive` čeka da svi čitaoci izađu. Kada TK posle toga pozove `free(c)`, TR sigurno više ne drži taj pokazivač. Isto važi za Worker-e (TD je čitalac, TW pisac).
 
+**Atomično čitanje brojača.** `activeTasks` se menja sa `InterlockedIncrement/Decrement`, ali ga TD i čita dok ga TW menja. Zato se i čita atomično, preko pomoćne funkcije `AtomicRead`:
+
+```cpp
+static LONG AtomicRead(volatile LONG* p)
+{
+    return InterlockedCompareExchange(p, 0, 0);
+}
+```
+
+`InterlockedCompareExchange(p, 0, 0)` znači „ako je vrednost 0, upiši 0“, pa nikad ništa ne menja, a uvek vrati trenutnu vrednost. Na Windows x64 bi i obično čitanje poravnatog 32-bitnog broja u praksi radilo. Po standardu C++ je to ipak trka podataka (data race), i alat ThreadSanitizer ju je prijavio. Ovako je čisto.
+
 **Redosled zaključavanja** je svuda isti: prvo lock mape ili niza, pa `sendLock` soketa. Nijedna nit ne drži `tasksLock_` dok čeka neki drugi lock. Zato nema dead-lock-a.
 
 ### 6.6 `select` u TK i TW
@@ -873,3 +886,79 @@ Radi se kada bude gotov Client.
 **A – više niti:** pokreni Scheduler, jedan Worker sa `1` niti i tri Client-a sa zadatkom `SUM 1..3000000000`. Izmeri koliko traje dok sva tri Client-a ne dobiju rezultat. Ponovi sa Worker-om sa `4` niti. Na procesoru sa 4 ili više jezgara drugi put treba da bude oko 3 puta brže.
 
 **B – gašenje usred posla:** pošalji dugačak zadatak i odmah pritisni `q` u Worker-u. Worker treba da se ugasi za manje od sekunde. Zatim u `TaskExecutor.cpp` privremeno obriši proveru `cancel` i ponovi: Worker sada čeka da zadatak završi. Vrati proveru.
+
+---
+
+## 8. Client
+
+Fajlovi: `Client/` (`main.cpp`, `Client.h/.cpp`, `TaskInput.h/.cpp`).
+
+### 8.1 Kako je ispunjen zahtev „klijent ne šalje novi zahtev pre odgovora“
+
+Client ima **samo jednu nit**, a `Client::SendTask` se ne vraća dok ne stigne `RESULT`:
+
+```
+SendTask:
+  1. ProtoSendTask(TASK, id = 0)
+  2. Expect(ACK)     ← blokiran u recv
+  3. Expect(RESULT)  ← blokiran u recv, dok Worker računa
+  4. ProtoSendAck(RESULT)
+```
+
+Dok je main nit blokirana u koraku 2 ili 3, `fgets` se ne poziva, pa korisnik ne može da unese ništa. Ono što otkuca čeka u baferu konzole i pročita se tek kad stigne rezultat. Nema zastavica, brava ni dodatnih niti: blokirajući poziv **jeste** zabrana.
+
+### 8.2 `Expect` – provera redosleda poruka
+
+`Expect(tip, &m)` primi sledeću poruku i proveri da li je onog tipa koji se očekuje. Pored toga, `SendTask` proverava:
+- da je `ACK` baš za `TASK` (`ackedType == MSG_TASK`);
+- da `RESULT` nosi isti id koji je stigao u `ACK`-u.
+
+Ovo nije provera ispravnosti poruke iz 3a (nema kontrolne sume), već samo provera da protokol teče redom. Ako nešto ne valja, Client to ispiše i završi rad.
+
+Ako stigne `SHUTDOWN` ili `recv` vrati 0, rezultat je `REQUEST_DISCONNECTED`: Scheduler je otišao.
+
+### 8.3 `TaskInput` – unos
+
+`ParseTaskLine` prihvata `SUM 1 1000` i `SUM 1..1000`, velikim ili malim slovima, i negativne brojeve. Odbija sve ostalo: drugu operaciju, slova umesto brojeva, višak teksta i broj veći od `int64`. Izdvojen je u svoj modul iz istog razloga kao `TaskExecutor`: nema mreže, pa se lako testira.
+
+`strtoll` čita broj i kroz `end` javlja gde je stao. Ako je `end == p`, broja nije ni bilo. Ako je `errno == ERANGE`, broj je prevelik.
+
+### 8.4 Merenje vremena
+
+Oko `SendTask` su `QueryPerformanceCounter` i `QueryPerformanceFrequency`, pa Client ispiše koliko je trajalo od slanja do rezultata (npr. `Rezultat zadatka 7: 500500 (0.4 ms)`). To će trebati u poglavlju „Rezultati testiranja“ dokumentacije.
+
+### 8.5 Pokretanje
+
+`Client.exe [ip] [port]` (podrazumevano `127.0.0.1 5000`). Komanda `q` je kraj.
+
+### Pitanja za odbranu
+
+1. Kako Client sprečava slanje drugog zahteva pre odgovora? Zašto tu ne treba ni mutex ni zastavica?
+2. Šta Client šalje kao id zadatka i odakle saznaje pravi id?
+3. Šta se dešava ako korisnik kuca dok Client čeka rezultat?
+4. Zašto Client proverava da `RESULT` ima isti id kao `ACK`?
+5. Da li je ta provera „provera ispravnosti poruke“ iz 3a?
+6. Šta se dešava ako se Scheduler ugasi dok Client čeka rezultat?
+
+---
+
+## 9. Kako je sistem proveren
+
+Pošto se razvoj delom radio na Linux mašini bez Visual Studija, ceo kod je proveren na dva načina:
+
+1. **Prevođenje za Windows** (MinGW, `-Wall -Wextra -Wshadow`): sva četiri programa se prevode bez ijednog upozorenja.
+2. **Pokretanje**: napravljen je privremeni sloj koji WinAPI pozive (kritične sekcije, SRW, event-e, semafore, niti, WinSock) prevodi na Linux. Taj sloj **nije deo projekta**. Kroz njega su pokrenuti pravi Scheduler, Worker i Client, uz alate AddressSanitizer (greške sa memorijom i curenje) i ThreadSanitizer (trke između niti).
+
+| Provera | Rezultat |
+|---|---|
+| 8 testova iz `CommonTests` | prolaze |
+| 3 Worker-a, 4 Client-a, ukupno 19 zadataka | svi rezultati tačni; redosled dodele W1, W2, W3, W1…; kad je W3 bio zauzet, zadatak je dobio W1 (najmanje aktivnih) |
+| zadatak poslat pre nego što se ijedan Worker prijavio | čeka u redu, pa ga dobije prvi Worker koji se prijavi |
+| 50 Client-a × 20 zadataka, 4 Worker-a po 4 niti | 1000/1000 tačnih; podela 227 / 263 / 264 / 246 |
+| Client prekine vezu pre rezultata | Scheduler odbaci rezultat, bez greške |
+| Worker ugašen (`q`) usred dugog zadatka | ugašen za 0,14 s |
+| Worker „ubijen“ usred zadatka | Scheduler ga ukloni i ispiše da je imao 1 nezavršen zadatak |
+| uredno gašenje svih procesa | nijedan proces ne ostaje; AddressSanitizer: nema curenja memorije |
+| ThreadSanitizer, 20 Client-a + komande `s` i `l` tokom rada | posle ispravke (atomično čitanje brojača, 6.5) nijedna trka |
+
+Ovo **nije zamena** za proveru na Windows-u: build u Visual Studiju, ručno pokretanje, stress test, VS Profiler, UMDH i Performance Monitor rade se na tvom računaru. Ali znači da su logika, protokol i sinhronizacija već provereni.

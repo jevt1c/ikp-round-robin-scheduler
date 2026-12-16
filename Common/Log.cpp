@@ -15,7 +15,8 @@ void LogSetEnabled(bool enabled)
 
 bool LogIsEnabled()
 {
-    return g_logEnabled != 0;
+    /* Atomicno citanje (vrednost se ne menja: 0 se upisuje samo ako je vec 0). */
+    return InterlockedCompareExchange(&g_logEnabled, 0, 0) != 0;
 }
 
 void LogPrint(const char* format, ...)
