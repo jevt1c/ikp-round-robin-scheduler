@@ -5,6 +5,14 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+/* Atomicno citanje brojaca koji druga nit menja Interlocked funkcijama.
+   InterlockedCompareExchange(p, 0, 0) upisuje 0 samo ako je vrednost vec 0 (tj. nista ne menja),
+   a uvek vraca trenutnu vrednost, uz punu memorijsku barijeru. */
+static LONG AtomicRead(volatile LONG* p)
+{
+    return InterlockedCompareExchange(p, 0, 0);
+}
+
 WorkerList::WorkerList()
     : count_(0), lastIndex_(-1), nextId_(1), availableEvent_(NULL)
 {
@@ -107,7 +115,7 @@ LONG WorkerList::Remove(WorkerEntry* w)
     ReleaseSRWLockExclusive(&lock_);
 
     /* Niko vise ne moze da dodje do w (TD ga trazi samo pod lock-om), pa ga oslobadjamo bez lock-a. */
-    LONG lost = w->activeTasks;
+    LONG lost = AtomicRead(&w->activeTasks);
     NetClose(w->socket);
     DeleteCriticalSection(&w->sendLock);
     free(w);
@@ -125,10 +133,10 @@ DispatchResult WorkerList::Dispatch(const Task& task, uint32_t* workerId, LONG* 
     {
         int i = (lastIndex_ + 1 + k) % count_; /* krecemo od sledeceg posle poslednjeg, ukrug */
         WorkerEntry* w = workers_[i];
-        if (w->usable == 0)
+        if (AtomicRead(&w->usable) == 0)
             continue;
         /* Strogo manje: kod jednakih pobedjuje prvi na koga naidjemo (sledeci po redu). */
-        if (best < 0 || w->activeTasks < workers_[best]->activeTasks)
+        if (best < 0 || AtomicRead(&w->activeTasks) < AtomicRead(&workers_[best]->activeTasks))
             best = i;
     }
 
@@ -197,7 +205,7 @@ void WorkerList::PrintStatus()
     {
         WorkerEntry* w = workers_[i];
         printf("  Worker %u: aktivnih %ld, zavrsenih %ld%s%s\n",
-               w->id, w->activeTasks, w->completedTasks,
+               w->id, AtomicRead(&w->activeTasks), AtomicRead(&w->completedTasks),
                w->id == 0 ? " (nije prijavljen)" : "",
                i == lastIndex_ ? "  <- poslednji izabran" : "");
     }
@@ -209,7 +217,7 @@ void WorkerList::UpdateAvailableEvent()
     bool any = false;
     for (int i = 0; i < count_; i++)
     {
-        if (workers_[i]->usable != 0)
+        if (AtomicRead(&workers_[i]->usable) != 0)
         {
             any = true;
             break;

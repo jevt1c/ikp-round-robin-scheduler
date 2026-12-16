@@ -38,7 +38,7 @@ public:
     size_t PendingJobs() { return queue_.Count(); }
 
     /* Broj niti koje trenutno obradjuju posao. */
-    LONG BusyThreads() const { return busyThreads_; }
+    LONG BusyThreads() const { return InterlockedCompareExchange((volatile LONG*)&busyThreads_, 0, 0); }
 
     /* Broj niti u pool-u. */
     int ThreadCount() const { return threadCount_; }

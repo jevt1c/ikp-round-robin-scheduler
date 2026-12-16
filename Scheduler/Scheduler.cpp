@@ -166,7 +166,8 @@ void Scheduler::PrintStatus()
 
     printf("---- Stanje ----\n");
     printf("Klijenata: %zu\n", clientCount);
-    printf("Primljeno zadataka: %ld, poslato rezultata: %ld\n", tasksReceived_, resultsSent_);
+    printf("Primljeno zadataka: %ld, poslato rezultata: %ld\n",
+           InterlockedCompareExchange(&tasksReceived_, 0, 0), InterlockedCompareExchange(&resultsSent_, 0, 0));
     printf("Zadataka u toku: %zu (u redu za dodelu: %zu, rezultata u redu za slanje: %zu)\n",
            inProgress, taskQueue_.Count(), resultQueue_.Count());
     workers_.PrintStatus();
