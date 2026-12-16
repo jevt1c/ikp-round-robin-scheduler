@@ -27,6 +27,10 @@ unsigned short NetGetLocalPort(SOCKET s);
 /* Pravi TCP soket i povezuje ga na ip:port. Vraca INVALID_SOCKET ako ne uspe. */
 SOCKET NetConnect(const char* ip, unsigned short port);
 
+/* Iskljucuje Nagle-ov algoritam (TCP_NODELAY): male poruke (ACK, TASK, RESULT)
+   odmah idu na mrezu, umesto da cekaju da se skupi vise bajtova. */
+bool NetSetNoDelay(SOCKET s);
+
 /* Salje tacno len bajtova. Vraca len, ili SOCKET_ERROR. */
 int NetSendAll(SOCKET s, const char* buf, int len);
 

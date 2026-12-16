@@ -8,6 +8,7 @@ Ovaj fajl prati projekat modul po modul. Za svaki modul postoji objašnjenje, pi
 3. HashMap
 4. ThreadPool
 5. Net i Protocol – mreža i aplikativni protokol
+6. Scheduler
 
 ---
 
@@ -613,4 +614,159 @@ Sada imaš sve gradivne blokove. Sledeći delovi projekta su programi koji ih ko
 - **Worker**: nit za prijem i thread pool;
 - **Client**: jednonitni, blokirajući.
 
-Svaki od njih dobiće svoje poglavlje u ovom fajlu.
+Svaki od njih dobiće svoje poglavlje u ovom fajlu. Scheduler je opisan odmah ispod.
+
+---
+
+## 6. Scheduler
+
+Fajlovi: `Scheduler/` (`main.cpp`, `Scheduler.h/.cpp`, `SchedulerClients.cpp`, `SchedulerWorkers.cpp`, `WorkerList.h/.cpp`, `SchedulerTypes.h`).
+Uz Scheduler su u `Common` dodata dva mala dela: `Log` (ispis sa vremenom, koji može da se isključi) i `NetSetNoDelay`.
+
+Scheduler je srce projekta: tu su sve četiri niti iz dizajna (verzija 2), oba proširiva reda, obe HashMap-e i niz Worker-a. Ako na odbrani razumeš ovo poglavlje, razumeš 80% projekta.
+
+### 6.1 Ko šta radi – podsetnik
+
+```
+Client ──TASK──► [TK] ──► red zadataka ──► [TD] ──TASK──► Worker
+Client ◄──ACK─── [TK]                       │ Round Robin
+                                            ▼
+Client ◄─RESULT─ [TR] ◄── red rezultata ◄── [TW] ◄─RESULT─ Worker
+                                             [TW] ──ACK───► Worker
+```
+
+| Nit | Funkcija | Fajl |
+|---|---|---|
+| TK | `RunClientThread` | `SchedulerClients.cpp` |
+| TR | `RunResultThread` | `SchedulerClients.cpp` |
+| TD | `RunDispatchThread` | `SchedulerWorkers.cpp` |
+| TW | `RunWorkerThread` | `SchedulerWorkers.cpp` |
+| main | `main` → `Start`, čeka komandu, `Stop` | `main.cpp`, `Scheduler.cpp` |
+
+Fajlovi su podeljeni po tome **s kim nit razgovara**: sve što priča sa klijentima je u `SchedulerClients.cpp`, a sve što priča sa Worker-ima je u `SchedulerWorkers.cpp`.
+
+### 6.2 Strukture (`SchedulerTypes.h`, `WorkerList.h`)
+
+- **`ClientEntry`**: id, soket i `sendLock`. Čuva se u HashMap-i `clients_` (ključ je id klijenta).
+- **`TaskEntry`**: kopija zadatka (sa id-em koji je dodelio Scheduler), id klijenta i id Worker-a. Čuva se u HashMap-i `tasks_` (ključ je id zadatka). Zapis živi od prijema `TASK` do prijema `RESULT`.
+- **`ResultItem`**: id klijenta i rezultat. Ide kroz red rezultata od TW do TR.
+- **`WorkerEntry`**: id, soket, `sendLock`, `activeTasks`, `completedTasks` i `usable`. Čuva se u nizu unutar `WorkerList`.
+
+Zašto red zadataka čuva `Task` (kopiju), a ne pokazivač na `TaskEntry`? Zato što TD tada ne mora da dira mapu da bi poslao zadatak. Kopija ima 24 B i ne košta ništa, a ne može da „nestane“ ispod niti.
+
+### 6.3 Tok jednog zadatka kroz kod
+
+1. **TK** (`HandleClientMessage`, `MSG_TASK`): dodeli id (`nextTaskId_++`), napravi `TaskEntry`, **prvo pošalje `ACK`** klijentu, zatim upiše zapis u `tasks_` i stavi kopiju u `taskQueue_`.
+2. **TD** (`RunDispatchThread`): `taskQueue_.Pop` ga budi, pa poziva `workers_.Dispatch`, koja bira Worker-a, povećava mu `activeTasks` i šalje `TASK`. Posle toga TD upiše `workerId` u zapis zadatka.
+3. **TW** (`HandleWorkerMessage`): prima `ACK` od Worker-a (samo ispis), a kasnije `RESULT`. Za `RESULT` vraća `ACK`, smanjuje `activeTasks`, **uklanja** zapis iz `tasks_`, pravi `ResultItem` (treba mu samo `clientId` iz zapisa) i stavlja ga u `resultQueue_`.
+4. **TR** (`RunResultThread`): `Pop` ga budi, pa nađe klijenta u `clients_` i pošalje mu `RESULT`.
+5. **TK**: prima `ACK(RESULT)` od klijenta (samo ispis).
+
+**Zašto se `ACK` šalje pre nego što zadatak uđe u red?** `ACK` šalje TK, a `RESULT` šalje TR. Da je zadatak prvo ušao u red, teoretski bi mogao da bude izračunat i da TR pošalje `RESULT` pre nego što TK stigne da pošalje `ACK`. Client bi tada dobio poruke obrnutim redom. Ovako je redosled zagarantovan.
+
+Isti razlog važi i za `REGISTER` kod Worker-a: TW prvo pošalje `ACK`, pa tek onda `MarkRegistered` uključi Worker-a u izbor. Do tada TD ne može da mu pošalje `TASK`.
+
+### 6.4 Round Robin – `WorkerList::Dispatch`
+
+```cpp
+for (int k = 0; k < count_; k++)
+{
+    int i = (lastIndex_ + 1 + k) % count_;     // od sledećeg posle poslednjeg, ukrug
+    WorkerEntry* w = workers_[i];
+    if (w->usable == 0) continue;               // neprijavljen ili mu slanje nije uspelo
+    if (best < 0 || w->activeTasks < workers_[best]->activeTasks)
+        best = i;                               // strogo manje: kod jednakih pobeđuje prvi
+}
+```
+
+Ovo je tačno algoritam iz dizajna (poglavlje 2): prolaz kreće od Worker-a posle poslednjeg izabranog, pa kada su svi jednako zauzeti, zadaci idu W1, W2, W3, W1… Znak `<` (a ne `<=`) je bitan. Sa `<=` bi kod jednakih pobeđivao **poslednji** u prolazu, i Round Robin bi se pokvario.
+
+Posle izbora: `lastIndex_ = best`, `InterlockedIncrement(&w->activeTasks)`, pa slanje `TASK`-a pod `w->sendLock`.
+
+**Uklanjanje Worker-a (`Remove`)** pomera ostale ulevo, da bi redosled ostao isti. Ako je uklonjen neko ko je bio pre poslednjeg izabranog (ili baš on), `lastIndex_` se smanji za 1. Inače bi Round Robin preskočio jednog Worker-a.
+
+### 6.5 Sinhronizacija – ko drži šta
+
+| Resurs | Ko | Zaštita | Gde u kodu |
+|---|---|---|---|
+| `taskQueue_` | TK piše, TD čita | unutar `BlockingQueue` | `Push` / `Pop` |
+| `resultQueue_` | TW piše, TR čita | unutar `BlockingQueue` | `Push` / `Pop` |
+| `tasks_` | TK `Put`, TD `Get`, TW `Remove` | `tasksLock_` (kritična sekcija) | |
+| `clients_` | TK menja, TR čita | `clientsLock_` (SRW) | TK exclusive, TR shared |
+| niz Worker-a | TW menja, TD čita | `WorkerList::lock_` (SRW) | TW exclusive, TD shared |
+| `activeTasks` | TD +1, TW −1 | `InterlockedIncrement/Decrement` | |
+| soket klijenta | TK (`ACK`), TR (`RESULT`) | `ClientEntry::sendLock` | |
+| soket Worker-a | TD (`TASK`), TW (`ACK`) | `WorkerEntry::sendLock` | |
+
+**Zašto SRW lock za klijente i Worker-e?** Čitanja ima mnogo više nego izmena (TR čita za svaki rezultat, a TK menja samo kad se neko poveže ili ode). SRW dozvoljava da više niti čita istovremeno, a pisac dobija pristup sam. Za `tasks_` sve tri niti i menjaju mapu, pa je obična kritična sekcija dovoljna.
+
+**Zašto je bezbedno osloboditi klijenta?** TR koristi pokazivač na `ClientEntry` *samo dok drži deljeni lock*. TK uklanja klijenta pod *isključivim* lock-om, a `AcquireSRWLockExclusive` čeka da svi čitaoci izađu. Kada TK posle toga pozove `free(c)`, TR sigurno više ne drži taj pokazivač. Isto važi za Worker-e (TD je čitalac, TW pisac).
+
+**Redosled zaključavanja** je svuda isti: prvo lock mape ili niza, pa `sendLock` soketa. Nijedna nit ne drži `tasksLock_` dok čeka neki drugi lock. Zato nema dead-lock-a.
+
+### 6.6 `select` u TK i TW
+
+Obe niti rade isto:
+1. `FD_ZERO`, pa `FD_SET` za soket za osluškivanje i za sve sokete (klijenata, odnosno Worker-a).
+2. `select` sa timeout-om od 100 ms. Timeout postoji da bi nit bar 10 puta u sekundi proverila `stopEvent_`, i tako primetila gašenje.
+3. Ako je soket za osluškivanje spreman, `accept`.
+4. Skupe se spremni soketi, **pa se tek onda obrađuju**. Razlog: obrada može da ukloni klijenta iz mape, a `HashMap::ForEach` ne sme da menja mapu dok prolazi kroz nju.
+
+`FD_SETSIZE` je na Windows-u podrazumevano 64, što bi značilo najviše 63 klijenta. Za stress test je to malo, pa je u projektu Scheduler-a (Preprocessor Definitions) postavljeno `FD_SETSIZE=256`. To mora da se definiše pre `#include <winsock2.h>`, i zato ide u podešavanja projekta, a ne u kod.
+
+### 6.7 TD kada nema Worker-a
+
+Kada `Dispatch` vrati `DISPATCH_NO_WORKER`, TD čeka na dva handle-a odjednom: `stopEvent_` (gašenje) i `AvailableEvent()` (manual-reset event koji je postavljen dok postoji bar jedan prijavljen Worker). Nema aktivnog čekanja: nit spava dok se Worker ne prijavi. Zadatak za to vreme nije izgubljen, jer je TD drži u lokalnoj promenljivoj.
+
+Ako slanje Worker-u ne uspe (`DISPATCH_SEND_FAILED`), Worker se označi sa `usable = 0`, pa ga `Dispatch` više ne bira, a TD odmah proba sledećeg. Pravo uklanjanje radi TW, kada `recv` na tom soketu vrati 0 ili grešku.
+
+### 6.8 Uredno gašenje – `Scheduler::Stop`
+
+1. `SetEvent(stopEvent_)`: TK i TW to vide posle najviše 100 ms (timeout `select`-a), a TD, ako čeka Worker-a, odmah.
+2. `taskQueue_.Stop()` i `resultQueue_.Stop()`: TD i TR izlaze iz `Pop`.
+3. `WaitForMultipleObjects` čeka sve četiri niti, pa `CloseHandle` za svaku.
+4. `Cleanup`: tek sada, kada nijedna nit ne radi, zatvaraju se svi soketi i oslobađa sve. HashMap ne oslobađa vrednosti, pa se prvo kroz `ForEach` oslobode `ClientEntry` i `TaskEntry`, a tek onda sama mapa.
+
+Isti `Cleanup` koristi i `Start` kada nešto ne uspe na pola puta. Zato svaki deo `Cleanup`-a mora da radi i ako taj resurs nije ni napravljen (`NetClose(INVALID_SOCKET)` ne radi ništa, `Destroy` prazne mape ne radi ništa, `tasksLockInit_` pamti da li je kritična sekcija napravljena).
+
+U Debug verziji `main` uključuje `_CRTDBG_LEAK_CHECK_DF`: ako ostane neoslobođena memorija, Visual Studio je ispiše u Output prozoru na kraju programa. To je brza provera pre UMDH-a.
+
+### 6.9 Šta Scheduler za sada namerno ne radi
+
+Dizajn (poglavlja 7 i 8) predviđa još dve stvari, koje su **van teksta specifikacije** i čekaju potvrdu asistenta:
+
+1. **Worker prekine vezu dok ima zadatke.** Sada se Worker samo ukloni i ispiše se koliko je zadataka imao. Ti zadaci ostaju u `tasks_` (oslobađaju se pri gašenju), a njihovi klijenti ne dobijaju rezultat. Ako asistent potvrdi, dodaje se vraćanje tih zadataka u red. Sve potrebno već postoji: `TaskEntry::workerId` pamti kome je zadatak dat.
+2. **Poruka `SHUTDOWN`.** Sada Scheduler pri gašenju samo zatvori sokete. Worker i Client to vide kao `recv` = 0 i mogu sami da se ugase. Poruka `SHUTDOWN` postoji u protokolu, ali se ne šalje.
+
+Ponašanje kada **Client** ode pre rezultata je urađeno: TR ne nađe klijenta i rezultat odbaci.
+
+### 6.10 Komande
+
+`Scheduler.exe [port_za_klijente] [port_za_workere]` (podrazumevano 5000 i 5001). Dok radi, prima tri komande:
+- `s`: stanje (koliko je klijenata, zadataka u toku i u redovima, i za svakog Worker-a broj aktivnih i završenih zadataka). Ovim se na odbrani **pokazuje Round Robin**: aktivni zadaci su ravnomerno raspoređeni;
+- `l`: uključuje ili isključuje ispis poruka. Za stress test i merenja se isključuje, jer `printf` iz četiri niti ozbiljno usporava program;
+- `q`: uredno gašenje.
+
+### Pitanja za odbranu
+
+1. Nabroj niti Scheduler-a i za svaku reci šta čeka (na čemu je blokirana kada nema posla).
+2. Zašto TK šalje `ACK` pre nego što stavi zadatak u red?
+3. Zašto u `Dispatch` stoji `<`, a ne `<=`? Šta bi se desilo sa tri jednako zauzeta Worker-a?
+4. Zašto se `activeTasks` menja sa `Interlocked`, a ne pod lock-om?
+5. TK uklanja klijenta, a TR baš tada šalje rezultat tom klijentu. Zašto nema pada programa?
+6. Zašto je za klijente SRW lock, a za zadatke kritična sekcija?
+7. Zašto `select` ima timeout? Šta bi bilo da je `NULL` (beskonačno)?
+8. Zašto TK prvo skupi spremne klijente, pa ih tek onda obrađuje?
+9. Šta se dešava sa zadatkom koji stigne kada nijedan Worker nije prijavljen?
+10. Kojim redom se gasi Scheduler i zašto se memorija oslobađa tek posle `WaitForMultipleObjects`?
+11. Zašto je `FD_SETSIZE` definisan u podešavanjima projekta?
+
+### Vežba (oko 20 minuta)
+
+Ove vežbe se rade kada budu gotovi Worker i Client.
+
+**A – Round Robin uživo:** pokreni Scheduler, tri Worker-a i dva-tri Client-a koji šalju velike opsege (npr. `SUM 1..2000000000`). Dok rade, kucaj `s` u Scheduler-u. Broj aktivnih zadataka treba da se razlikuje najviše za 1 između Worker-a.
+
+**B – pokvari Round Robin:** u `WorkerList::Dispatch` promeni `<` u `<=` i ponovi A sa kratkim zadacima. U ispisu `Zadatak N -> Worker M` vidi se da redosled više nije W1, W2, W3. Vrati `<`.
+
+**C – nema Worker-a:** pokreni samo Scheduler i Client, pa pošalji zadatak. Client dobija `ACK`, a Scheduler ispisuje `Nema slobodnog Worker-a, zadatak 1 ceka`. Sada pokreni Worker: zadatak odmah odlazi i Client dobija rezultat.
