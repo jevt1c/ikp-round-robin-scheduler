@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 720" width="1300" height="720" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="1300" height="720" fill="#ffffff"/>
+
+  <!-- ===== Client ===== -->
+  <rect x="44" y="314" width="150" height="90" rx="6" fill="#e8f0fb" stroke="#4a6fa5"/>
+  <rect x="37" y="307" width="150" height="90" rx="6" fill="#e8f0fb" stroke="#4a6fa5"/>
+  <rect x="30" y="300" width="150" height="90" rx="6" fill="#e8f0fb" stroke="#4a6fa5" stroke-width="1.5"/>
+  <text x="105" y="336" text-anchor="middle" font-size="15" font-weight="bold">Client 1..M</text>
+  <text x="105" y="356" text-anchor="middle" font-size="12">jedna nit, blokirajući;</text>
+  <text x="105" y="372" text-anchor="middle" font-size="12">novi zadatak tek</text>
+  <text x="105" y="386" text-anchor="middle" font-size="12">posle RESULT</text>
+
+  <!-- ===== Scheduler ===== -->
+  <rect x="260" y="60" width="600" height="630" rx="8" fill="#fdf6e3" stroke="#b58900" stroke-width="1.5"/>
+  <text x="560" y="88" text-anchor="middle" font-size="16" font-weight="bold">Scheduler</text>
+
+  <!-- row 1 -->
+  <rect x="290" y="115" width="170" height="75" rx="6" fill="#fff" stroke="#b58900" stroke-width="1.5"/>
+  <text x="375" y="140" text-anchor="middle" font-size="14" font-weight="bold">TK</text>
+  <text x="375" y="160" text-anchor="middle" font-size="11">prijem klijenata (select)</text>
+  <text x="375" y="176" text-anchor="middle" font-size="11">port 5000</text>
+
+  <rect x="490" y="127" width="150" height="50" rx="6" fill="#fff" stroke="#888"/>
+  <text x="565" y="148" text-anchor="middle" font-size="12" font-weight="bold">Proširivi kružni bafer</text>
+  <text x="565" y="166" text-anchor="middle" font-size="11">zadataka</text>
+
+  <rect x="670" y="115" width="170" height="75" rx="6" fill="#fff" stroke="#b58900" stroke-width="1.5"/>
+  <text x="755" y="140" text-anchor="middle" font-size="14" font-weight="bold">TD</text>
+  <text x="755" y="160" text-anchor="middle" font-size="11">dispečer: Round Robin,</text>
+  <text x="755" y="176" text-anchor="middle" font-size="11">najmanje aktivnih zadataka</text>
+
+  <line x1="460" y1="152" x2="488" y2="152" stroke="#333" marker-end="url(#a)"/>
+  <line x1="640" y1="152" x2="668" y2="152" stroke="#333" marker-end="url(#a)"/>
+
+  <!-- row 2: structures -->
+  <rect x="290" y="270" width="170" height="100" rx="6" fill="#fff" stroke="#888"/>
+  <text x="375" y="293" text-anchor="middle" font-size="12" font-weight="bold">HashMap klijenata</text>
+  <text x="375" y="313" text-anchor="middle" font-size="11">id → soket, kritična</text>
+  <text x="375" y="329" text-anchor="middle" font-size="11">sekcija soketa,</text>
+  <text x="375" y="345" text-anchor="middle" font-size="11">čeka rezultat</text>
+  <text x="375" y="362" text-anchor="middle" font-size="10" fill="#666">SRW lock</text>
+
+  <rect x="490" y="270" width="150" height="100" rx="6" fill="#fff" stroke="#888"/>
+  <text x="565" y="293" text-anchor="middle" font-size="12" font-weight="bold">HashMap zadataka</text>
+  <text x="565" y="313" text-anchor="middle" font-size="11">id → klijent, Worker,</text>
+  <text x="565" y="329" text-anchor="middle" font-size="11">operacija, start, end,</text>
+  <text x="565" y="345" text-anchor="middle" font-size="11">stanje</text>
+  <text x="565" y="362" text-anchor="middle" font-size="10" fill="#666">kritična sekcija</text>
+
+  <rect x="670" y="270" width="170" height="100" rx="6" fill="#fff" stroke="#888"/>
+  <text x="755" y="293" text-anchor="middle" font-size="12" font-weight="bold">Niz Worker-a</text>
+  <text x="755" y="313" text-anchor="middle" font-size="11">id, soket, kritična sekcija</text>
+  <text x="755" y="329" text-anchor="middle" font-size="11">soketa, broj aktivnih</text>
+  <text x="755" y="345" text-anchor="middle" font-size="11">zadataka, poslednji izabran</text>
+  <text x="755" y="362" text-anchor="middle" font-size="10" fill="#666">SRW lock + Interlocked</text>
+
+  <!-- row 3 -->
+  <rect x="290" y="480" width="170" height="75" rx="6" fill="#fff" stroke="#b58900" stroke-width="1.5"/>
+  <text x="375" y="505" text-anchor="middle" font-size="14" font-weight="bold">TR</text>
+  <text x="375" y="525" text-anchor="middle" font-size="11">slanje rezultata</text>
+  <text x="375" y="541" text-anchor="middle" font-size="11">klijentima</text>
+
+  <rect x="490" y="492" width="150" height="50" rx="6" fill="#fff" stroke="#888"/>
+  <text x="565" y="513" text-anchor="middle" font-size="12" font-weight="bold">Proširivi kružni bafer</text>
+  <text x="565" y="531" text-anchor="middle" font-size="11">rezultata</text>
+
+  <rect x="670" y="480" width="170" height="75" rx="6" fill="#fff" stroke="#b58900" stroke-width="1.5"/>
+  <text x="755" y="505" text-anchor="middle" font-size="14" font-weight="bold">TW</text>
+  <text x="755" y="525" text-anchor="middle" font-size="11">prijem Worker-a (select)</text>
+  <text x="755" y="541" text-anchor="middle" font-size="11">port 5001</text>
+
+  <line x1="670" y1="517" x2="642" y2="517" stroke="#333" marker-end="url(#a)"/>
+  <line x1="490" y1="517" x2="462" y2="517" stroke="#333" marker-end="url(#a)"/>
+
+  <!-- dashed: thread ↔ structure -->
+  <g stroke="#999" stroke-dasharray="4,3" fill="none">
+    <line x1="375" y1="190" x2="375" y2="270"/>
+    <line x1="440" y1="190" x2="515" y2="270"/>
+    <line x1="690" y1="190" x2="615" y2="270"/>
+    <line x1="755" y1="190" x2="755" y2="270"/>
+    <line x1="375" y1="480" x2="375" y2="370"/>
+    <line x1="440" y1="480" x2="515" y2="370"/>
+    <line x1="690" y1="480" x2="615" y2="370"/>
+    <line x1="755" y1="480" x2="755" y2="370"/>
+  </g>
+
+  <!-- legend -->
+  <line x1="300" y1="610" x2="340" y2="610" stroke="#333" marker-end="url(#a)"/>
+  <text x="350" y="614" font-size="11">poruka ili tok podataka</text>
+  <line x1="300" y1="632" x2="340" y2="632" stroke="#999" stroke-dasharray="4,3"/>
+  <text x="350" y="636" font-size="11">nit koristi strukturu</text>
+  <text x="300" y="660" font-size="11">Svaki accepted soket ima svoju kritičnu sekciju (na njega šalju dve niti).</text>
+  <text x="300" y="676" font-size="11">Brojač aktivnih: TD ga povećava pri slanju TASK, TW smanjuje pri prijemu RESULT.</text>
+
+  <!-- ===== Client ↔ Scheduler ===== -->
+  <path d="M110,300 L110,140 L288,140" fill="none" stroke="#333" marker-end="url(#a)"/>
+  <text x="200" y="133" text-anchor="middle" font-size="11">TASK, ACK(RESULT)</text>
+  <path d="M290,170 L140,170 L140,298" fill="none" stroke="#333" marker-end="url(#a)"/>
+  <text x="215" y="186" text-anchor="middle" font-size="11">ACK(TASK)</text>
+  <path d="M290,517 L110,517 L110,392" fill="none" stroke="#333" marker-end="url(#a)"/>
+  <text x="200" y="510" text-anchor="middle" font-size="11">RESULT, SHUTDOWN</text>
+
+  <!-- ===== Worker ===== -->
+  <g transform="translate(50,0)">
+  <rect x="954" y="104" width="270" height="490" rx="8" fill="#e9f5e9" stroke="#3c8d3c"/>
+  <rect x="947" y="97" width="270" height="490" rx="8" fill="#e9f5e9" stroke="#3c8d3c"/>
+  <rect x="940" y="90" width="270" height="490" rx="8" fill="#e9f5e9" stroke="#3c8d3c" stroke-width="1.5"/>
+  <text x="1075" y="114" text-anchor="middle" font-size="16" font-weight="bold">Worker 1..N</text>
+
+  <rect x="970" y="125" width="210" height="60" rx="6" fill="#fff" stroke="#3c8d3c" stroke-width="1.5"/>
+  <text x="1075" y="149" text-anchor="middle" font-size="14" font-weight="bold">TRecv</text>
+  <text x="1075" y="168" text-anchor="middle" font-size="11">prima TASK, vraća ACK(TASK)</text>
+
+  <rect x="990" y="225" width="170" height="50" rx="6" fill="#fff" stroke="#888"/>
+  <text x="1075" y="246" text-anchor="middle" font-size="12" font-weight="bold">Kružni bafer</text>
+  <text x="1075" y="264" text-anchor="middle" font-size="11">zadataka</text>
+
+  <rect x="970" y="315" width="210" height="175" rx="6" fill="#fff" stroke="#3c8d3c" stroke-width="1.5"/>
+  <text x="1075" y="338" text-anchor="middle" font-size="14" font-weight="bold">Thread pool</text>
+  <rect x="990" y="352" width="80" height="40" rx="4" fill="#d6eed6" stroke="#3c8d3c"/>
+  <text x="1030" y="377" text-anchor="middle" font-size="12">T1</text>
+  <rect x="1080" y="352" width="80" height="40" rx="4" fill="#d6eed6" stroke="#3c8d3c"/>
+  <text x="1120" y="377" text-anchor="middle" font-size="12">T2</text>
+  <rect x="990" y="400" width="80" height="40" rx="4" fill="#d6eed6" stroke="#3c8d3c"/>
+  <text x="1030" y="425" text-anchor="middle" font-size="12">T3</text>
+  <rect x="1080" y="400" width="80" height="40" rx="4" fill="#d6eed6" stroke="#3c8d3c"/>
+  <text x="1120" y="425" text-anchor="middle" font-size="12">T4</text>
+  <text x="1075" y="465" text-anchor="middle" font-size="11">računa SUM, šalje RESULT</text>
+  <text x="1075" y="481" text-anchor="middle" font-size="11">(više zadataka istovremeno)</text>
+
+  <line x1="1075" y1="185" x2="1075" y2="223" stroke="#333" marker-end="url(#a)"/>
+  <line x1="1075" y1="275" x2="1075" y2="313" stroke="#333" marker-end="url(#a)"/>
+  <text x="1075" y="525" text-anchor="middle" font-size="11">kritična sekcija za soket</text>
+  <text x="1075" y="541" text-anchor="middle" font-size="11">(TRecv i niti pool-a šalju na isti soket)</text>
+
+  </g>
+  <!-- ===== Scheduler ↔ Worker ===== -->
+  <line x1="840" y1="152" x2="1018" y2="152" stroke="#333" marker-end="url(#a)"/>
+  <text x="930" y="145" text-anchor="middle" font-size="11">TASK</text>
+  <line x1="842" y1="495" x2="988" y2="495" stroke="#333" marker-start="url(#a)"/>
+  <text x="924" y="472" text-anchor="middle" font-size="11">REGISTER,</text>
+  <text x="924" y="487" text-anchor="middle" font-size="11">ACK(TASK), RESULT</text>
+  <line x1="840" y1="535" x2="988" y2="535" stroke="#333" marker-end="url(#a)"/>
+  <text x="924" y="552" text-anchor="middle" font-size="11">ACK(REGISTER),</text>
+  <text x="924" y="567" text-anchor="middle" font-size="11">ACK(RESULT), SHUTDOWN</text>
+</svg>
