@@ -14,6 +14,7 @@ Ovaj fajl prati projekat modul po modul. Za svaki modul postoji objašnjenje, pi
 9. Kako je sistem proveren
 10. StressTest – alat za opterećenje
 11. VS Profiler i Performance Monitor – šta merimo i zašto
+12. PerfView i WinDbg – šta merimo i zašto
 
 ---
 
@@ -1051,3 +1052,49 @@ Performance Monitor (`perfmon`) jednom u sekundi očita brojače koje Windows vo
 6. Zašto Private Bytes poraste posle prvog testa, a posle drugog ne?
 7. Šta dokazuje to što je % Processor Time 0 kada nema zadataka?
 8. Koja je razlika između onoga što pokazuje UMDH i onoga što pokazuje Performance Monitor?
+
+---
+
+## 12. PerfView i WinDbg – šta merimo i zašto
+
+Postupak je u fajlu „Uputstvo za PerfView i WinDbg“.
+
+### 12.1 PerfView
+
+PerfView čita **ETW** (Event Tracing for Windows): događaje koje beleži sam Windows, uključujući i kernel. Zato vidi više od VS Profiler-a:
+
+- **CPU Stacks**: gde se troši procesor, kao VS Profiler, ali i unutar kernela (`ntoskrnl`, `afd.sys` za sokete, `tcpip.sys`).
+- **Thread Time Stacks**: za svaku nit i vreme dok **ne radi**. Uz pomoć događaja „nit je zaspala“ i „nit je probuđena“ vreme se deli na CPU_TIME i BLOCKED_TIME.
+
+**Šta dokazujemo:** niti Scheduler-a su skoro sve vreme u BLOCKED_TIME (`select`, semafor u `Pop`) i bude se samo kada stigne posao. To je posledica dizajna: TK i TW čekaju na `select`, a TD i TR na semaforu reda. Da je bilo aktivnog čekanja (npr. `while (red prazan) {}`), te niti bi bile u CPU_TIME i trošile bi jezgro i kad nema posla.
+
+### 12.2 WinDbg
+
+WinDbg se zakači na proces i zaustavi ga, pa se vidi njegovo stanje u tom trenutku.
+
+| Komanda | Šta radi |
+|---|---|
+| `~` | spisak niti |
+| `~*k` | stek svake niti: gde je nit stala i kako je tu stigla |
+| `!runaway` | procesorsko vreme po niti |
+| `!handle 0 0` | broj handle-ova po tipu |
+| `!locks` | koje kritične sekcije su zaključane i ko ih drži |
+| `bp`, `g`, `gu`, `bc *` | tačka prekida, nastavi, do kraja funkcije, obriši tačke prekida |
+| `dx izraz` | vrednost promenljive ili polja (npr. `this->lastIndex_`) |
+| `.dump /ma fajl` | snimak celog procesa u fajl |
+| `qd` | odvoji se, a proces nastavi (`q` bi ga ubio) |
+
+**Kako se WinDbg-om traži dead-lock:** `~*k` pokaže da više niti stoji u `EnterCriticalSection` (`RtlEnterCriticalSection`), a `!locks` pokaže koja nit drži koju sekciju. Ako se vidi krug (A drži 1 i čeka 2, B drži 2 i čeka 1), to je dead-lock. Rešenje je isti redosled zaključavanja u svim nitima, i tako je rađeno u ovom projektu.
+
+**Dump fajl** je isto stanje sačuvano na disk. Ako program padne ili se zaglavi kod korisnika, korisnik pošalje dump, a programer ga otvori u WinDbg-u i vidi isto što bi video da je bio zakačen.
+
+### Pitanja za odbranu
+
+1. Šta je ETW i zašto PerfView vidi i kernel?
+2. Šta je razlika između CPU Stacks i Thread Time Stacks?
+3. Šta znači BLOCKED_TIME i šta dokazuje to što niti Scheduler-a uglavnom imaju BLOCKED_TIME?
+4. Kako bi aktivno čekanje izgledalo u PerfView-u?
+5. Kako se u WinDbg-u vidi na čemu čeka svaka nit? Kako se čita stek?
+6. Kako bi pomoću WinDbg-a našao dead-lock?
+7. Zašto se WinDbg napušta sa `qd`, a ne sa `q`?
+8. Šta je dump fajl i čemu služi?
