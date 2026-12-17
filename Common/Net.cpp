@@ -65,6 +65,12 @@ SOCKET NetConnect(const char* ip, unsigned short port)
     return s;
 }
 
+bool NetSetNoDelay(SOCKET s)
+{
+    BOOL on = TRUE;
+    return setsockopt(s, IPPROTO_TCP, TCP_NODELAY, (const char*)&on, sizeof(on)) == 0;
+}
+
 int NetSendAll(SOCKET s, const char* buf, int len)
 {
     int sent = 0;
