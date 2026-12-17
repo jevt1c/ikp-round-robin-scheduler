@@ -13,6 +13,7 @@ Ovaj fajl prati projekat modul po modul. Za svaki modul postoji objašnjenje, pi
 8. Client
 9. Kako je sistem proveren
 10. StressTest – alat za opterećenje
+11. VS Profiler i Performance Monitor – šta merimo i zašto
 
 ---
 
@@ -1003,3 +1004,50 @@ Rezultat provere na Linux-u (preko privremenog sloja iz poglavlja 9): test 1, 10
 5. Šta opterećuje test 1, a šta test 2?
 6. Zašto je ispis (`l`) isključen tokom merenja?
 7. Šta je UMDH, šta radi `gflags +ust` i zašto se prvi snimak pravi posle zagrevanja?
+
+---
+
+## 11. VS Profiler i Performance Monitor – šta merimo i zašto
+
+Postupak je u fajlu „Uputstvo za VS Profiler i Performance Monitor“. Ovde je ono što treba da znaš da objasniš.
+
+### 11.1 VS Profiler (CPU Usage)
+
+Profiler nekoliko hiljada puta u sekundi zabeleži koja funkcija se trenutno izvršava (*sampling*). Funkcija u kojoj je zabeleženo najviše uzoraka troši najviše vremena.
+
+- **Self**: vreme u samoj funkciji. **Total**: vreme sa svim funkcijama koje ona poziva. `main` ima Total skoro 100%, a Self skoro 0, jer samo poziva druge.
+- Profiliše se **Release**: Debug ima isključene optimizacije i dodatne provere, pa pokazuje pogrešna uska grla.
+
+**Očekivani zaključci:**
+- **Scheduler** najviše vremena provodi u sistemskim mrežnim pozivima (`send`, `recv`, `select`). Strukture (HashMap O(1), RingBuffer O(1)) se jedva vide. Usko grlo je mreža.
+- **Worker** skoro sve vreme provodi u `Sum` (petlja). To je namerno: zadatak je CPU posao, a thread pool ga deli na jezgra.
+
+### 11.2 Performance Monitor
+
+Performance Monitor (`perfmon`) jednom u sekundi očita brojače koje Windows vodi za svaki proces:
+
+| Brojač | Značenje |
+|---|---|
+| Thread Count | broj niti procesa |
+| Handle Count | broj otvorenih handle-ova (soketi, event-i, semafori, niti…) |
+| Private Bytes | memorija koju je proces zauzeo samo za sebe (heap i ostalo) |
+| % Processor Time | koliko procesora troši proces (100% = jedno jezgro) |
+
+**Šta dokazujemo:**
+- **Thread Count je ravan:** niti se prave jednom (četiri niti Scheduler-a, thread pool Worker-a), a ne po zadatku.
+- **Handle Count raste i vraća se:** svaki povezan klijent je jedan soket, odnosno handle. Kad klijenti odu, `RemoveClient` zatvori sokete i broj se vrati. Da se ne vraća, to bi bilo curenje handle-ova (zaboravljen `closesocket` ili `CloseHandle`).
+- **Private Bytes posle prvog testa je ravan:** isti zaključak kao UMDH. Prvi test podigne kapacitet redova i mapa, a posle toga memorija ne raste.
+- **% Processor Time je 0 bez posla:** sve niti čekaju na semaforu, event-u ili `select`-u, a ne vrte petlju (nema aktivnog čekanja).
+
+**UMDH ili Performance Monitor?** Performance Monitor pokazuje *da li* nešto raste (memorija, handle-ovi) kroz vreme. UMDH pokazuje *šta* tačno je zauzeto i iz koje funkcije. Zato se koriste zajedno: prvi otkrije problem, drugi pokaže gde je.
+
+### Pitanja za odbranu
+
+1. Šta je razlika između Self i Total vremena u profileru?
+2. Zašto se profiliše Release, a ne Debug?
+3. Gde Scheduler troši najviše vremena i zašto se HashMap skoro ne vidi u profilu?
+4. Zašto je Worker „CPU bound“, a Scheduler nije?
+5. Zašto Handle Count Scheduler-a raste tokom testa? Šta bi značilo da se ne vrati?
+6. Zašto Private Bytes poraste posle prvog testa, a posle drugog ne?
+7. Šta dokazuje to što je % Processor Time 0 kada nema zadataka?
+8. Koja je razlika između onoga što pokazuje UMDH i onoga što pokazuje Performance Monitor?
