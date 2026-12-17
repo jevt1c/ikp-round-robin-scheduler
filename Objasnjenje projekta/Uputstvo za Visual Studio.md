@@ -28,7 +28,7 @@ Prva linija treba da počinje sa `Client, atomicno citanje brojaca...`. U folder
 ## 2. Otvaranje solution-a
 
 1. Dupli klik na **`RoundRobinScheduler.sln`**.
-2. U Solution Explorer-u (desno) treba da vidiš **5 projekata**: `Common`, `CommonTests`, `Scheduler`, `Worker`, `Client`.
+2. U Solution Explorer-u (desno) treba da vidiš **6 projekata**: `Common`, `CommonTests`, `Scheduler`, `Worker`, `Client`, `StressTest`.
 3. **Ako se pojavi prozor „Retarget Projects“** (ili „Review Solution Actions“): projekti su podešeni na alat iz VS 2019 (`v142`). Ako ga tvoj VS nema, ponudiće noviji. Klikni **OK** i prihvati najnoviju verziju alata i Windows SDK-a. To ništa ne kvari.
 4. Gore u traci izaberi **`Debug`** i **`x64`**.
 
@@ -41,7 +41,7 @@ Prva linija treba da počinje sa `Client, atomicno citanje brojaca...`. U folder
 Na dnu, u prozoru **Output**, poslednja linija treba da bude:
 
 ```
-========== Rebuild All: 5 succeeded, 0 failed, 0 skipped ==========
+========== Rebuild All: 6 succeeded, 0 failed, 0 skipped ==========
 ```
 
 Pogledaj i **Error List** (View → Error List). Grešaka ne sme biti. Upozorenja (warnings) mi pošalji ako ih ima, jer kod je pisan tako da ih nema.

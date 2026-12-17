@@ -13,6 +13,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Worker", "Worker\Worker.vcx
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Client", "Client\Client.vcxproj", "{6A1E4B2C-3D5F-4E7A-9B8C-1D2E3F4A5B05}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "StressTest", "StressTest\StressTest.vcxproj", "{6A1E4B2C-3D5F-4E7A-9B8C-1D2E3F4A5B06}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -39,6 +41,10 @@ Global
 		{6A1E4B2C-3D5F-4E7A-9B8C-1D2E3F4A5B05}.Debug|x64.Build.0 = Debug|x64
 		{6A1E4B2C-3D5F-4E7A-9B8C-1D2E3F4A5B05}.Release|x64.ActiveCfg = Release|x64
 		{6A1E4B2C-3D5F-4E7A-9B8C-1D2E3F4A5B05}.Release|x64.Build.0 = Release|x64
+		{6A1E4B2C-3D5F-4E7A-9B8C-1D2E3F4A5B06}.Debug|x64.ActiveCfg = Debug|x64
+		{6A1E4B2C-3D5F-4E7A-9B8C-1D2E3F4A5B06}.Debug|x64.Build.0 = Debug|x64
+		{6A1E4B2C-3D5F-4E7A-9B8C-1D2E3F4A5B06}.Release|x64.ActiveCfg = Release|x64
+		{6A1E4B2C-3D5F-4E7A-9B8C-1D2E3F4A5B06}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

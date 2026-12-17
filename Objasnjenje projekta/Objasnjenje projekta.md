@@ -12,6 +12,7 @@ Ovaj fajl prati projekat modul po modul. Za svaki modul postoji objašnjenje, pi
 7. Worker
 8. Client
 9. Kako je sistem proveren
+10. StressTest – alat za opterećenje
 
 ---
 
@@ -962,3 +963,43 @@ Pošto se razvoj delom radio na Linux mašini bez Visual Studija, ceo kod je pro
 | ThreadSanitizer, 20 Client-a + komande `s` i `l` tokom rada | posle ispravke (atomično čitanje brojača, 6.5) nijedna trka |
 
 Ovo **nije zamena** za proveru na Windows-u: build u Visual Studiju, ručno pokretanje, stress test, VS Profiler, UMDH i Performance Monitor rade se na tvom računaru. Ali znači da su logika, protokol i sinhronizacija već provereni.
+
+---
+
+## 10. StressTest – alat za opterećenje
+
+Fajlovi: `StressTest/` (`main.cpp`, `StressRunner.h/.cpp`). Uputstvo za korišćenje je u fajlu „Uputstvo za stress test i UMDH“.
+
+StressTest **nije deo sistema** iz specifikacije, već alat kojim se sistem testira. Pokreće N niti, i svaka glumi jednog Client-a.
+
+### 10.1 Kako radi
+
+- **Svaka nit ima svoju TCP vezu** i poštuje isti protokol kao pravi Client: šalje sledeći zadatak tek kad dobije rezultat prethodnog. Zato je N niti isto što i N pravih klijenata.
+- **Provera tačnosti:** Worker računa petljom, a StressTest proverava formulom `n(n+1)/2`. Dva nezavisna načina računanja, pa se greška u bilo kom delu sistema (pogrešan redosled bajtova, rezultat poslat pogrešnom klijentu, izgubljena poruka) vidi kao netačan ili neuspeo zadatak.
+- **Nasumični zadaci:** svaka nit ima svoj generator (`xorshift64`), sa semenom koje zavisi od rednog broja niti. Nema deljenog stanja između niti, a test je ponovljiv: isti parametri daju iste zadatke.
+- **Bez sinhronizacije tokom rada:** svaka nit piše samo u svoju `ClientJob` strukturu i u svoj deo niza latencija. Jedino zajedničko je brojač napretka, koji se menja sa `InterlockedIncrement`. Rezultati se sabiraju tek kad sve niti završe.
+- **Čekanje niti jedne po jedne:** `WaitForMultipleObjects` prima najviše 64 handle-a (`MAXIMUM_WAIT_OBJECTS`), a klijenata može biti 250. Main nit zato čeka niti redom, sa timeout-om od sekunde, i između toga ispisuje napredak.
+- **Percentili:** sva kašnjenja se skupe u jedan niz i sortiraju sa `qsort` (C funkcija, nije STL). p95 je element na 95% dužine sortiranog niza.
+
+### 10.2 Dva testa i šta svaki opterećuje
+
+| Test | Parametri | Opterećuje |
+|---|---|---|
+| 1 – mnogo kratkih zadataka | `100 100 1000 100000` | Scheduler: niti, redove, mape, mrežu |
+| 2 – dugi zadaci | `20 10 100000000 1000000000` | Worker-e i Round Robin raspodelu |
+
+Rezultat provere na Linux-u (preko privremenog sloja iz poglavlja 9): test 1, 10.000 od 10.000 tačnih, raspodela 2526 / 2525 / 2524 / 2525.
+
+### 10.3 Zašto UMDH snimak posle „zagrevanja“
+
+`RingBuffer` i `HashMap` rastu kad se napune i posle se ne smanjuju. Ako bi se prvi snimak napravio pre bilo kakvog posla, UMDH bi taj rast prikazao kao „povećanje“, iako nije curenje. Zato se prvo pusti jedan test, pa tek onda snimak 1, isti test još jednom i snimak 2.
+
+### Pitanja za odbranu
+
+1. Kako StressTest proverava da je rezultat tačan? Zašto ne računa petljom kao Worker?
+2. Zašto svaka nit ima svoj generator slučajnih brojeva?
+3. Zašto main nit ne koristi jedan `WaitForMultipleObjects` za sve niti?
+4. Šta je p95 i zašto je korisniji od proseka?
+5. Šta opterećuje test 1, a šta test 2?
+6. Zašto je ispis (`l`) isključen tokom merenja?
+7. Šta je UMDH, šta radi `gflags +ust` i zašto se prvi snimak pravi posle zagrevanja?
