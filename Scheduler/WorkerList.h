@@ -28,6 +28,10 @@ enum DispatchResult
     DISPATCH_SEND_FAILED  /* izabran je Worker, ali slanje nije uspelo */
 };
 
+/* Javlja kome je zadatak dodeljen (workerId), ili 0 ako slanje ipak nije uspelo.
+   Poziva se iz Dispatch-a, dok je niz Worker-a zakljucan (deljeno). */
+typedef void (*AssignHandler)(uint32_t taskId, uint32_t workerId, void* context);
+
 /*
  * Niz Worker-a sa Round Robin izborom.
  *
@@ -37,7 +41,8 @@ enum DispatchResult
  *   - TD bira Worker-a i salje mu zadatak (Dispatch) pod deljenim (shared) zakljucavanjem.
  * Brojac activeTasks se menja Interlocked funkcijama: TD ga povecava, TW smanjuje.
  *
- * Redosled zakljucavanja: prvo SRW lock niza, pa sendLock soketa. Nikad obrnuto.
+ * Redosled zakljucavanja: prvo SRW lock niza, pa sendLock soketa (ili brava koju
+ * uzima AssignHandler). Nikad obrnuto.
  */
 class WorkerList
 {
@@ -62,8 +67,14 @@ public:
 
     /* (TD) Bira Worker-a Round Robin mehanizmom (najmanje aktivnih zadataka,
        pocevsi od sledeceg posle poslednjeg izabranog), povecava mu brojac i salje TASK.
-       U *workerId upisuje id izabranog, a u *activeAfter njegov broj aktivnih zadataka. */
-    DispatchResult Dispatch(const Task& task, uint32_t* workerId, LONG* activeAfter);
+       U *workerId upisuje id izabranog, a u *activeAfter njegov broj aktivnih zadataka.
+       onAssign se poziva PRE slanja i pod istim zakljucavanjem: kada Remove zavrsi, za svaki
+       zadatak poslat tom Worker-u vec je zapisano da je njegov. */
+    DispatchResult Dispatch(const Task& task, AssignHandler onAssign, void* context,
+                            uint32_t* workerId, LONG* activeAfter);
+
+    /* Salje SHUTDOWN svim Worker-ima. Poziva se pri gasenju, kad niti vise ne rade. */
+    void SendShutdown();
 
     /* (TW) Popunjava fd_set soketima svih Worker-a. */
     void AddSocketsToSet(fd_set* set);

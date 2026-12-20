@@ -59,6 +59,12 @@ private:
     void AcceptWorker();
     bool HandleWorkerMessage(WorkerEntry* w);
 
+    /* (TD) Upisuje u zapis zadatka kom Worker-u je dodeljen (AssignHandler). */
+    static void AssignTask(uint32_t taskId, uint32_t workerId, void* context);
+
+    /* (TW) Vraca u red sve zadatke uklonjenog Worker-a. Vraca koliko ih je bilo. */
+    LONG RequeueTasks(uint32_t workerId);
+
     /* Da li je zatrazeno gasenje. */
     bool IsStopping() const;
 

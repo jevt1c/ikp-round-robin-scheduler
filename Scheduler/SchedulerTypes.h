@@ -25,7 +25,7 @@ struct TaskEntry
 {
     Task     task;     /* id zadatka, operacija, start, end */
     uint32_t clientId; /* kome treba vratiti rezultat */
-    uint32_t workerId; /* kome je dodeljen (0 dok ga TD ne posalje) */
+    uint32_t workerId; /* kome je dodeljen (0 dok ceka u redu) */
 };
 
 /* Element reda rezultata: TW ga upisuje, TR ga salje klijentu. */

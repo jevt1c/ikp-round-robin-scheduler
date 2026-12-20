@@ -124,7 +124,7 @@ Sve strukture su samostalno implementirane, bez STL-a, i nalaze se u zajedničko
 
 | Deljeni resurs | Ko pristupa | Zaštita |
 |---|---|---|
-| Kružni bafer zadataka | TK upisuje, TD čita | kritična sekcija + semafor „ima zadataka“ |
+| Kružni bafer zadataka | TK upisuje (i TW kad vraća zadatke), TD čita | kritična sekcija + semafor „ima zadataka“ |
 | Kružni bafer rezultata | TW upisuje, TR čita | kritična sekcija + semafor „ima rezultata“ |
 | HashMap zadataka | TK, TD, TW, TR | kritična sekcija |
 | HashMap klijenata | TK menja, TR čita | SRW lock (više čitalaca, jedan pisac) |
@@ -135,7 +135,7 @@ Sve strukture su samostalno implementirane, bez STL-a, i nalaze se u zajedničko
 | Soket u Worker-u | TRecv (`ACK`), niti pool-a (`RESULT`) | kritična sekcija |
 | Kružni bafer u Worker-u | TRecv upisuje, niti pool-a čitaju | kritična sekcija + semafor |
 
-Pravilo za izbegavanje dead-lock-a: brave se uvek zaključavaju istim redosledom (mapa ili niz, pa soket) i nijedna nit ne čeka semafor dok drži kritičnu sekciju.
+Pravilo za izbegavanje dead-lock-a: brave se uvek zaključavaju istim redosledom (niz Worker-a ili mapa klijenata, pa mapa zadataka ili soket) i nijedna nit ne čeka semafor dok drži kritičnu sekciju.
 
 ---
 
@@ -183,9 +183,9 @@ Sva komunikacija je preko TCP-a. Pošto je TCP tok bajtova, svaka poruka počinj
 
 **Scheduler** (na komandu korisnika):
 1. postavi zastavicu za kraj;
-2. pošalje `SHUTDOWN` svim Worker-ima i klijentima;
-3. probudi TD i TR (`ReleaseSemaphore`); TK i TW to primete jer `select` ima kratak timeout;
-4. sačeka sve niti (`WaitForMultipleObjects`);
+2. probudi TD i TR (event za kraj u redovima); TK i TW to primete jer `select` ima kratak timeout;
+3. sačeka sve niti (`WaitForMultipleObjects`);
+4. pošalje `SHUTDOWN` svim Worker-ima i klijentima (tek sada, da se zadaci Worker-a koji odlaze ne bi vraćali u red tokom gašenja);
 5. zatvori sve sokete, oslobodi sve strukture, `DeleteCriticalSection`, `CloseHandle`, `WSACleanup`.
 
 **Worker** (na `SHUTDOWN` ili komandu korisnika): isto, uz gašenje niti thread pool-a.

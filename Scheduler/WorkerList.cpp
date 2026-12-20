@@ -122,7 +122,8 @@ LONG WorkerList::Remove(WorkerEntry* w)
     return lost;
 }
 
-DispatchResult WorkerList::Dispatch(const Task& task, uint32_t* workerId, LONG* activeAfter)
+DispatchResult WorkerList::Dispatch(const Task& task, AssignHandler onAssign, void* context,
+                                    uint32_t* workerId, LONG* activeAfter)
 {
     AcquireSRWLockShared(&lock_);
 
@@ -149,6 +150,7 @@ DispatchResult WorkerList::Dispatch(const Task& task, uint32_t* workerId, LONG* 
     WorkerEntry* w = workers_[best];
     lastIndex_ = best;
     LONG active = InterlockedIncrement(&w->activeTasks);
+    onAssign(task.taskId, w->id, context);
 
     EnterCriticalSection(&w->sendLock);
     bool sent = ProtoSendTask(w->socket, task);
@@ -159,6 +161,8 @@ DispatchResult WorkerList::Dispatch(const Task& task, uint32_t* workerId, LONG* 
         /* Worker verovatno vise nije tu. Ne biramo ga dok ga TW ne ukloni. */
         InterlockedDecrement(&w->activeTasks);
         InterlockedExchange(&w->usable, 0);
+        /* TD ce ovaj zadatak sam poslati drugom, pa TW ne sme da ga vrati u red. */
+        onAssign(task.taskId, 0, context);
     }
 
     *workerId = w->id;
@@ -166,6 +170,12 @@ DispatchResult WorkerList::Dispatch(const Task& task, uint32_t* workerId, LONG* 
     ReleaseSRWLockShared(&lock_);
 
     return sent ? DISPATCH_OK : DISPATCH_SEND_FAILED;
+}
+
+void WorkerList::SendShutdown()
+{
+    for (int i = 0; i < count_; i++)
+        ProtoSendEmpty(workers_[i]->socket, MSG_SHUTDOWN); /* ako ne uspe, veza se svakako zatvara */
 }
 
 void WorkerList::AddSocketsToSet(fd_set* set)
