@@ -47,8 +47,10 @@ typedef void (*AssignHandler)(uint32_t taskId, uint32_t workerId, void* context)
 class WorkerList
 {
 public:
+    /* Prazan niz; resurse zauzima Init. */
     WorkerList();
 
+    /* Pravi lock i event za dostupne Worker-e. Vraca false ako ne uspe. */
     bool Init();
 
     /* Zatvara sve sokete i oslobadja sve Worker-e. Poziva se kad niti vise ne rade. */
@@ -101,7 +103,7 @@ private:
 
     WorkerEntry*  workers_[MAX_WORKERS];
     int           count_;
-    int           lastIndex_;   /* indeks poslednjeg izabranog; -1 na pocetku */
+    volatile LONG lastIndex_;   /* indeks poslednjeg izabranog; -1 na pocetku */
     uint32_t      nextId_;      /* sledeci id za Worker-a */
     SRWLOCK       lock_;
     HANDLE        availableEvent_;
