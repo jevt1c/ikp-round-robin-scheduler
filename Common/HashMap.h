@@ -22,6 +22,7 @@ public:
     /* Funkcija koja se poziva za svaki element u ForEach. */
     typedef void (*Visitor)(uint32_t key, void* value, void* context);
 
+    /* Prazna mapa; memoriju zauzima Init. */
     HashMap();
 
     /* Zauzima tabelu sa initialBuckets indeksa. */

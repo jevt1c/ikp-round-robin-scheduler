@@ -23,6 +23,7 @@ const int DEFAULT_POOL_THREADS = 4;
 class Worker
 {
 public:
+    /* Samo postavlja pocetne vrednosti; resurse zauzima Start. */
     Worker();
 
     /* Povezuje se, salje REGISTER, ceka ACK, pravi thread pool i pokrece TRecv.
@@ -36,21 +37,29 @@ public:
     /* Uredno gasenje: TRecv, pa thread pool, pa soket i ostali resursi. */
     void Stop();
 
+    /* Ispis stanja: primljeni i zavrseni zadaci, niti koje rade i poslovi u redu. */
     void PrintStatus();
 
 private:
+    /* Ulazna tacka niti TRecv (param je pokazivac na Worker). */
     static DWORD WINAPI ReceiveThreadMain(LPVOID param);
+
+    /* (TRecv) Petlja: prima poruke od Scheduler-a i zadatke stavlja u red pool-a. */
     void RunReceiveThread();
 
     /* Obrada jednog zadatka u niti pool-a (JobHandler). */
     static void ExecuteJob(void* job, void* context);
 
-    /* Salje poruku pod sendLock_. */
+    /* Salje ACK pod sendLock_. */
     bool SendAck(uint8_t ackedType, uint32_t taskId);
+
+    /* Salje RESULT pod sendLock_. */
     bool SendResult(const Result& result);
 
     /* Postavlja stopEvent_ i zastavicu za prekid racunanja. */
     void RequestStop();
+
+    /* Da li je zatrazeno gasenje. */
     bool IsStopping() const;
 
     /* Oslobadja soket, kriticnu sekciju i event (koristi i Start kad ne uspe). */

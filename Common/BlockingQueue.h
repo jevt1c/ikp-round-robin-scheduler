@@ -19,6 +19,7 @@
 class BlockingQueue
 {
 public:
+    /* Prazan red; resurse zauzima Init. */
     BlockingQueue();
 
     /* Pravi red za elemente velicine elemSize. Vraca false ako ne uspe. */

@@ -22,6 +22,7 @@ public:
        (vazi samo tokom poziva), context je ono sto je prosledjeno u Init. */
     typedef void (*JobHandler)(void* job, void* context);
 
+    /* Prazan pool; niti pravi Init. */
     ThreadPool();
 
     /* Pravi red i threadCount niti (najvise MAXIMUM_WAIT_OBJECTS = 64).
@@ -44,6 +45,7 @@ public:
     int ThreadCount() const { return threadCount_; }
 
 private:
+    /* Funkcija svake niti: uzima poslove iz reda i poziva handler (param je pokazivac na pool). */
     static DWORD WINAPI ThreadMain(LPVOID param);
 
     ThreadPool(const ThreadPool&) = delete;
