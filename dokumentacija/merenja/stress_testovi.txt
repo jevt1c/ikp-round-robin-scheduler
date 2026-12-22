@@ -1,0 +1,369 @@
+[PROSLO] Scheduler slusa
+[PROSLO] Worker 1 prijavljen
+[PROSLO] Worker 2 prijavljen
+[PROSLO] Worker 3 prijavljen
+[PROSLO] Worker 4 prijavljen
+[PROSLO] ispis iskljucen (Scheduler)
+[PROSLO] ispis iskljucen (Worker 1)
+[PROSLO] ispis iskljucen (Worker 2)
+[PROSLO] ispis iskljucen (Worker 3)
+[PROSLO] ispis iskljucen (Worker 4)
+
+#### StressTest.exe 100 100 1000 100000
+Stress test: 100 klijenata x 100 zadataka, SUM 1..n, n iz [1000, 100000], Scheduler 127.0.0.1:5000
+
+==== Rezultat ====
+Zadataka:          10000
+  tacnih:          10000
+  netacnih:        0
+  neuspelih:       0 (klijenata koji nisu uspeli da se povezu: 0)
+Ukupno vreme:      0.26 s
+Propusnost:        38188.1 zadataka/s
+Kasnjenje (ms):    prosek 2.39, min 0.15, medijana 2.42, p95 3.57, p99 4.38, max 9.52
+
+CSV;100;100;1000;100000;10000;0;0;0.26;38188.1;2.39;2.42;3.57;9.52
+
+TEST PROSAO: svi rezultati su stigli i tacni su.
+[PROSLO] stress exit 0
+
+#### StressTest.exe 100 100 1000 100000
+Stress test: 100 klijenata x 100 zadataka, SUM 1..n, n iz [1000, 100000], Scheduler 127.0.0.1:5000
+
+==== Rezultat ====
+Zadataka:          10000
+  tacnih:          10000
+  netacnih:        0
+  neuspelih:       0 (klijenata koji nisu uspeli da se povezu: 0)
+Ukupno vreme:      0.24 s
+Propusnost:        41571.0 zadataka/s
+Kasnjenje (ms):    prosek 2.09, min 0.12, medijana 2.09, p95 3.35, p99 3.80, max 5.88
+
+CSV;100;100;1000;100000;10000;0;0;0.24;41571.0;2.09;2.09;3.35;5.88
+
+TEST PROSAO: svi rezultati su stigli i tacni su.
+[PROSLO] stress exit 0
+
+#### StressTest.exe 100 100 1000 100000
+Stress test: 100 klijenata x 100 zadataka, SUM 1..n, n iz [1000, 100000], Scheduler 127.0.0.1:5000
+
+==== Rezultat ====
+Zadataka:          10000
+  tacnih:          10000
+  netacnih:        0
+  neuspelih:       0 (klijenata koji nisu uspeli da se povezu: 0)
+Ukupno vreme:      0.25 s
+Propusnost:        40544.6 zadataka/s
+Kasnjenje (ms):    prosek 2.21, min 0.25, medijana 2.18, p95 3.31, p99 3.86, max 4.67
+
+CSV;100;100;1000;100000;10000;0;0;0.25;40544.6;2.21;2.18;3.31;4.67
+
+TEST PROSAO: svi rezultati su stigli i tacni su.
+[PROSLO] stress exit 0
+
+#### StressTest.exe 20 10 100000000 1000000000
+Stress test: 20 klijenata x 10 zadataka, SUM 1..n, n iz [100000000, 1000000000], Scheduler 127.0.0.1:5000
+  zavrseno 15 / 200 zadataka
+  zavrseno 34 / 200 zadataka
+  zavrseno 53 / 200 zadataka
+  zavrseno 74 / 200 zadataka
+  zavrseno 93 / 200 zadataka
+  zavrseno 118 / 200 zadataka
+  zavrseno 141 / 200 zadataka
+  zavrseno 157 / 200 zadataka
+  zavrseno 180 / 200 zadataka
+
+==== Rezultat ====
+Zadataka:          200
+  tacnih:          200
+  netacnih:        0
+  neuspelih:       0 (klijenata koji nisu uspeli da se povezu: 0)
+Ukupno vreme:      10.40 s
+Propusnost:        19.2 zadataka/s
+Kasnjenje (ms):    prosek 958.23, min 113.90, medijana 885.19, p95 1748.15, p99 1952.07, max 2133.07
+
+CSV;20;10;100000000;1000000000;200;0;0;10.40;19.2;958.23;885.19;1748.15;2133.07
+
+TEST PROSAO: svi rezultati su stigli i tacni su.
+CPU % po sekundi: 99 100 100 100 100 
+[PROSLO] stress exit 0
+
+#### StressTest.exe 20 10 100000000 1000000000
+Stress test: 20 klijenata x 10 zadataka, SUM 1..n, n iz [100000000, 1000000000], Scheduler 127.0.0.1:5000
+  zavrseno 15 / 200 zadataka
+  zavrseno 31 / 200 zadataka
+  zavrseno 52 / 200 zadataka
+  zavrseno 70 / 200 zadataka
+  zavrseno 91 / 200 zadataka
+  zavrseno 107 / 200 zadataka
+  zavrseno 130 / 200 zadataka
+  zavrseno 146 / 200 zadataka
+  zavrseno 168 / 200 zadataka
+  zavrseno 184 / 200 zadataka
+
+==== Rezultat ====
+Zadataka:          200
+  tacnih:          200
+  netacnih:        0
+  neuspelih:       0 (klijenata koji nisu uspeli da se povezu: 0)
+Ukupno vreme:      11.41 s
+Propusnost:        17.5 zadataka/s
+Kasnjenje (ms):    prosek 1032.23, min 159.16, medijana 985.21, p95 1982.90, p99 2139.28, max 2312.03
+
+CSV;20;10;100000000;1000000000;200;0;0;11.41;17.5;1032.23;985.21;1982.90;2312.03
+
+TEST PROSAO: svi rezultati su stigli i tacni su.
+CPU % po sekundi: 98 100 100 100 100 100 
+[PROSLO] stress exit 0
+
+#### StressTest.exe 20 10 100000000 1000000000
+Stress test: 20 klijenata x 10 zadataka, SUM 1..n, n iz [100000000, 1000000000], Scheduler 127.0.0.1:5000
+  zavrseno 16 / 200 zadataka
+  zavrseno 31 / 200 zadataka
+  zavrseno 49 / 200 zadataka
+  zavrseno 65 / 200 zadataka
+  zavrseno 88 / 200 zadataka
+  zavrseno 106 / 200 zadataka
+  zavrseno 121 / 200 zadataka
+  zavrseno 145 / 200 zadataka
+  zavrseno 159 / 200 zadataka
+  zavrseno 179 / 200 zadataka
+
+==== Rezultat ====
+Zadataka:          200
+  tacnih:          200
+  netacnih:        0
+  neuspelih:       0 (klijenata koji nisu uspeli da se povezu: 0)
+Ukupno vreme:      11.75 s
+Propusnost:        17.0 zadataka/s
+Kasnjenje (ms):    prosek 1054.66, min 100.69, medijana 1022.40, p95 1929.14, p99 2174.60, max 2238.84
+
+CSV;20;10;100000000;1000000000;200;0;0;11.75;17.0;1054.66;1022.40;1929.14;2238.84
+
+TEST PROSAO: svi rezultati su stigli i tacni su.
+CPU % po sekundi: 98 100 100 100 100 100 
+[PROSLO] stress exit 0
+[PROSLO] Scheduler ugasen
+[PROSLO] Worker 1 ugasen
+[PROSLO] Worker 2 ugasen
+[PROSLO] Worker 3 ugasen
+[PROSLO] Worker 4 ugasen
+
+Palih provera: 0
+
+----- Scheduler -----
+Scheduler radi. Port za klijente: 5000, port za Worker-e: 5001.
+Komande: s = stanje, l = ispis ukljucen/iskljucen, q = kraj
+[16:29:01.159] Nova veza na portu za Worker-e, ceka se REGISTER.
+[16:29:01.159] Worker 1 prijavljen.
+[16:29:01.231] Nova veza na portu za Worker-e, ceka se REGISTER.
+[16:29:01.231] Worker 2 prijavljen.
+[16:29:01.305] Nova veza na portu za Worker-e, ceka se REGISTER.
+[16:29:01.305] Worker 3 prijavljen.
+[16:29:01.383] Nova veza na portu za Worker-e, ceka se REGISTER.
+[16:29:01.383] Worker 4 prijavljen.
+l
+Ispis poruka: iskljucen
+s
+---- Stanje ----
+Klijenata: 0
+Primljeno zadataka: 10000, poslato rezultata: 10000
+Zadataka u toku: 0 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 0, zavrsenih 2054
+  Worker 2: aktivnih 0, zavrsenih 3783  <- poslednji izabran
+  Worker 3: aktivnih 0, zavrsenih 2092
+  Worker 4: aktivnih 0, zavrsenih 2071
+----------------
+s
+---- Stanje ----
+Klijenata: 0
+Primljeno zadataka: 20000, poslato rezultata: 20000
+Zadataka u toku: 0 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 0, zavrsenih 4355  <- poslednji izabran
+  Worker 2: aktivnih 0, zavrsenih 6707
+  Worker 3: aktivnih 0, zavrsenih 4506
+  Worker 4: aktivnih 0, zavrsenih 4432
+----------------
+s
+---- Stanje ----
+Klijenata: 0
+Primljeno zadataka: 30000, poslato rezultata: 30000
+Zadataka u toku: 0 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 0, zavrsenih 7117
+  Worker 2: aktivnih 0, zavrsenih 8429
+  Worker 3: aktivnih 0, zavrsenih 7272  <- poslednji izabran
+  Worker 4: aktivnih 0, zavrsenih 7182
+----------------
+s
+---- Stanje ----
+Klijenata: 20
+Primljeno zadataka: 30092, poslato rezultata: 30072
+Zadataka u toku: 20 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 5, zavrsenih 7136
+  Worker 2: aktivnih 5, zavrsenih 8446  <- poslednji izabran
+  Worker 3: aktivnih 5, zavrsenih 7292
+  Worker 4: aktivnih 5, zavrsenih 7204
+----------------
+s
+---- Stanje ----
+Klijenata: 20
+Primljeno zadataka: 30173, poslato rezultata: 30153
+Zadataka u toku: 20 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 5, zavrsenih 7156  <- poslednji izabran
+  Worker 2: aktivnih 4, zavrsenih 8467
+  Worker 3: aktivnih 4, zavrsenih 7313
+  Worker 4: aktivnih 4, zavrsenih 7226
+----------------
+s
+---- Stanje ----
+Klijenata: 0
+Primljeno zadataka: 30200, poslato rezultata: 30200
+Zadataka u toku: 0 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 0, zavrsenih 7165
+  Worker 2: aktivnih 0, zavrsenih 8477
+  Worker 3: aktivnih 0, zavrsenih 7323  <- poslednji izabran
+  Worker 4: aktivnih 0, zavrsenih 7235
+----------------
+s
+---- Stanje ----
+Klijenata: 20
+Primljeno zadataka: 30290, poslato rezultata: 30270
+Zadataka u toku: 20 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 5, zavrsenih 7181  <- poslednji izabran
+  Worker 2: aktivnih 5, zavrsenih 8499
+  Worker 3: aktivnih 5, zavrsenih 7344
+  Worker 4: aktivnih 5, zavrsenih 7255
+----------------
+s
+---- Stanje ----
+Klijenata: 20
+Primljeno zadataka: 30359, poslato rezultata: 30339
+Zadataka u toku: 20 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 5, zavrsenih 7196
+  Worker 2: aktivnih 5, zavrsenih 8514
+  Worker 3: aktivnih 5, zavrsenih 7364  <- poslednji izabran
+  Worker 4: aktivnih 5, zavrsenih 7274
+----------------
+s
+---- Stanje ----
+Klijenata: 8
+Primljeno zadataka: 30399, poslato rezultata: 30391
+Zadataka u toku: 8 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 2, zavrsenih 7208
+  Worker 2: aktivnih 2, zavrsenih 8523
+  Worker 3: aktivnih 2, zavrsenih 7376
+  Worker 4: aktivnih 2, zavrsenih 7284  <- poslednji izabran
+----------------
+s
+---- Stanje ----
+Klijenata: 0
+Primljeno zadataka: 30400, poslato rezultata: 30400
+Zadataka u toku: 0 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 0, zavrsenih 7211  <- poslednji izabran
+  Worker 2: aktivnih 0, zavrsenih 8525
+  Worker 3: aktivnih 0, zavrsenih 7378
+  Worker 4: aktivnih 0, zavrsenih 7286
+----------------
+s
+---- Stanje ----
+Klijenata: 20
+Primljeno zadataka: 30483, poslato rezultata: 30463
+Zadataka u toku: 20 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 5, zavrsenih 7228
+  Worker 2: aktivnih 5, zavrsenih 8543
+  Worker 3: aktivnih 5, zavrsenih 7398
+  Worker 4: aktivnih 5, zavrsenih 7308  <- poslednji izabran
+----------------
+s
+---- Stanje ----
+Klijenata: 20
+Primljeno zadataka: 30560, poslato rezultata: 30540
+Zadataka u toku: 20 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 5, zavrsenih 7244  <- poslednji izabran
+  Worker 2: aktivnih 4, zavrsenih 8563
+  Worker 3: aktivnih 5, zavrsenih 7418
+  Worker 4: aktivnih 5, zavrsenih 7325
+----------------
+s
+---- Stanje ----
+Klijenata: 8
+Primljeno zadataka: 30596, poslato rezultata: 30588
+Zadataka u toku: 8 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 1, zavrsenih 7254
+  Worker 2: aktivnih 2, zavrsenih 8573  <- poslednji izabran
+  Worker 3: aktivnih 3, zavrsenih 7426
+  Worker 4: aktivnih 2, zavrsenih 7335
+----------------
+s
+---- Stanje ----
+Klijenata: 0
+Primljeno zadataka: 30600, poslato rezultata: 30600
+Zadataka u toku: 0 (u redu za dodelu: 0, rezultata u redu za slanje: 0)
+Worker-a: 4
+  Worker 1: aktivnih 0, zavrsenih 7257
+  Worker 2: aktivnih 0, zavrsenih 8575
+  Worker 3: aktivnih 0, zavrsenih 7430
+  Worker 4: aktivnih 0, zavrsenih 7338  <- poslednji izabran
+----------------
+q
+Gasenje...
+Scheduler ugasen.
+EXIT=0
+
+C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release>
+
+----- Worker 1 -----
+Worker prijavljen na Scheduler 127.0.0.1:5001, niti u pool-u: 4.
+Komande: s = stanje, l = ispis ukljucen/iskljucen, q = kraj
+Ispis poruka: iskljucen
+Scheduler javlja da se gasi.
+Gasenje...
+Worker ugasen.
+EXIT=0
+
+C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release>
+
+----- Worker 2 -----
+Worker prijavljen na Scheduler 127.0.0.1:5001, niti u pool-u: 4.
+Komande: s = stanje, l = ispis ukljucen/iskljucen, q = kraj
+Ispis poruka: iskljucen
+Scheduler javlja da se gasi.
+Gasenje...
+Worker ugasen.
+EXIT=0
+
+C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release>
+
+----- Worker 3 -----
+Worker prijavljen na Scheduler 127.0.0.1:5001, niti u pool-u: 4.
+Komande: s = stanje, l = ispis ukljucen/iskljucen, q = kraj
+Ispis poruka: iskljucen
+Scheduler javlja da se gasi.
+Gasenje...
+Worker ugasen.
+EXIT=0
+
+C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release>
+
+----- Worker 4 -----
+Worker prijavljen na Scheduler 127.0.0.1:5001, niti u pool-u: 4.
+Komande: s = stanje, l = ispis ukljucen/iskljucen, q = kraj
+Ispis poruka: iskljucen
+Scheduler javlja da se gasi.
+Gasenje...
+Worker ugasen.
+EXIT=0
+
+C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release>

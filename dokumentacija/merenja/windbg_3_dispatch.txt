@@ -1,0 +1,101 @@
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   EnableRedirectToV8JsProvider : false
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.016 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 30
+
+Microsoft (R) Windows Debugger Version 10.0.26100.7175 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+*** wait with pending attach
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Symbols*https://msdl.microsoft.com/download/symbols
+OK                                             C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release
+Symbol search path is: srv*C:\Symbols*https://msdl.microsoft.com/download/symbols;C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release
+Executable search path is: 
+ModLoad: 00007ff7`2df40000 00007ff7`2df4c000   C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release\Scheduler.exe
+ModLoad: 00007ffd`dfe90000 00007ffd`e0088000   C:\WINDOWS\SYSTEM32\ntdll.dll
+ModLoad: 00007ffd`df680000 00007ffd`df742000   C:\WINDOWS\System32\KERNEL32.DLL
+ModLoad: 00007ffd`dd960000 00007ffd`ddc56000   C:\WINDOWS\System32\KERNELBASE.dll
+ModLoad: 00007ffd`df970000 00007ffd`df9db000   C:\WINDOWS\System32\WS2_32.dll
+ModLoad: 00007ffd`df560000 00007ffd`df680000   C:\WINDOWS\System32\RPCRT4.dll
+ModLoad: 00007ffd`ddc60000 00007ffd`ddd60000   C:\WINDOWS\System32\ucrtbase.dll
+ModLoad: 00007ffd`c1160000 00007ffd`c117e000   C:\WINDOWS\SYSTEM32\VCRUNTIME140.dll
+ModLoad: 00007ffd`dcc40000 00007ffd`dccaa000   C:\WINDOWS\system32\mswsock.dll
+(1924.424): Break instruction exception - code 80000003 (first chance)
+ntdll!DbgBreakPoint:
+00007ffd`dff310d0 cc              int     3
+0:008> bp Scheduler!WorkerList::Dispatch
+*** WARNING: Unable to verify checksum for C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release\Scheduler.exe
+0:008> bl
+ 0 e 00007ff7`2df43430     0001 (0001)  0:**** Scheduler!WorkerList::Dispatch
+0:008> .echo CEKA
+CEKA
+0:008> g
+Breakpoint 0 hit
+Scheduler!WorkerList::Dispatch:
+00007ff7`2df43430 4053            push    rbx
+0:005> r @$t0 = @rcx
+0:005> .echo ==== PRE DISPATCH
+==== PRE DISPATCH
+0:005> ?? ((Scheduler!WorkerList*)@$t0)->count_
+int 0n2
+0:005> ?? ((Scheduler!WorkerList*)@$t0)->lastIndex_
+long 0n1
+0:005> ?? ((Scheduler!WorkerList*)@$t0)->workers_[0]->activeTasks
+long 0n0
+0:005> ?? ((Scheduler!WorkerList*)@$t0)->workers_[1]->activeTasks
+long 0n0
+0:005> k 4
+Child-SP          RetAddr               Call Site
+00000063`19cffe48 00007ff7`2df4283d     Scheduler!WorkerList::Dispatch
+00000063`19cffe50 00007ff7`2df41d39     Scheduler!Scheduler::RunDispatchThread+0xed
+00000063`19cffef0 00007ffd`df697374     Scheduler!Scheduler::DispatchThreadMain+0x9
+00000063`19cfff20 00007ffd`dfedcc91     KERNEL32!BaseThreadInitThunk+0x14
+0:005> gu
+Scheduler!Scheduler::RunDispatchThread+0xed:
+00007ff7`2df4283d 85c0            test    eax,eax
+0:005> .echo ==== POSLE DISPATCH
+==== POSLE DISPATCH
+0:005> ?? ((Scheduler!WorkerList*)@$t0)->lastIndex_
+long 0n0
+0:005> ?? ((Scheduler!WorkerList*)@$t0)->workers_[0]->activeTasks
+long 0n1
+0:005> ?? ((Scheduler!WorkerList*)@$t0)->workers_[1]->activeTasks
+long 0n0
+0:005> bc *
+0:005> .dump /ma /o C:\umdh\scheduler.dmp
+Creating C:\umdh\scheduler.dmp - mini user dump
+Dump successfully written
+0:005> qd
+quit:
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\atlmfc.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\ObjectiveC.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\concurrency.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\cpp_rest.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\stl.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Data.Json.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Media.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\windows.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\winrt.natvis'

@@ -1,0 +1,35 @@
+// _NT_SYMBOL_PATH set by default to C:\WINDOWS\symbols
+// Debug library initialized ...
+7FF72DF40000-7FF72DF4BFFF DBGHELP: Scheduler - private symbols & lines 
+        C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release\Scheduler.pdb
+7FFDDFE90000-7FFDE0087FFF DBGHELP: ntdll - export symbols
+7FFDDF680000-7FFDDF741FFF DBGHELP: KERNEL32 - export symbols
+7FFDDD960000-7FFDDDC55FFF DBGHELP: KERNELBASE - export symbols
+7FFDDF970000-7FFDDF9DAFFF DBGHELP: WS2_32 - export symbols
+7FFDDF560000-7FFDDF67FFFF DBGHELP: RPCRT4 - export symbols
+7FFDDDC60000-7FFDDDD5FFFF DBGHELP: ucrtbase - export symbols
+7FFDC1160000-7FFDC117DFFF DBGHELP: VCRUNTIME140 - export symbols
+7FFDDCC40000-7FFDDCCA9FFF DBGHELP: mswsock - export symbols
+//                                                                          
+// Each log entry has the following syntax:                                 
+//                                                                          
+// + BYTES_DELTA (NEW_BYTES - OLD_BYTES) NEW_COUNT allocs BackTrace TRACEID 
+// + COUNT_DELTA (NEW_COUNT - OLD_COUNT) BackTrace TRACEID allocations      
+//     ... stack trace ...                                                  
+//                                                                          
+// where:                                                                   
+//                                                                          
+//     BYTES_DELTA - increase in bytes between before and after log         
+//     NEW_BYTES - bytes in after log                                       
+//     OLD_BYTES - bytes in before log                                      
+//     COUNT_DELTA - increase in allocations between before and after log   
+//     NEW_COUNT - number of allocations in after log                       
+//     OLD_COUNT - number of allocations in before log                      
+//     TRACEID - decimal index of the stack trace in the trace database     
+//         (can be used to search for allocation instances in the original  
+//         UMDH logs).                                                      
+//                                                                          
+
+
+
+Total decrease ==      0 requested +      0 overhead =      0
