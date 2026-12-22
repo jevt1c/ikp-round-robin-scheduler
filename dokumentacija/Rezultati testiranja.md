@@ -1,6 +1,6 @@
 # Rezultati testiranja
 
-Projekat: Round Robin Task Scheduler (3b). Merenja su urađena 20.12.2026.
+Projekat: Round Robin Task Scheduler (3b). Merenja su urađena 20.12.2026, a VS Profiler, PerfView i poslednja Debug provera 22.12.2026.
 
 ## 1. Pregled
 
@@ -13,7 +13,7 @@ Projekat: Round Robin Task Scheduler (3b). Merenja su urađena 20.12.2026.
 | UMDH | curenje memorije | nema curenja; rast od 2.016 bajtova objašnjen u 5.1 |
 | Performance Monitor | niti, handle-ovi i memorija tokom rada | handle-ovi se posle svakog testa vraćaju na 73 |
 | WinDbg | stanje niti i brava | sve niti čekaju, nijedna brava nije zaključana |
-| VS Profiler, PerfView | gde se troši vreme | **nije izmereno**, vidi poglavlje 8 |
+| VS Profiler, PerfView | gde se troši vreme | Scheduler: najviše na mrežu; Worker: 99,8% na računanje |
 
 ## 2. Okruženje
 
@@ -130,7 +130,7 @@ Posle 600.000 zadataka Scheduler drži samo oko 5 KB više nego posle prvih 20.0
 
 ### 5.2 Debug provera
 
-U Debug verziji program na kraju ispisuje memoriju koja nije oslobođena (`_CRTDBG_LEAK_CHECK_DF`). Ni Scheduler, ni Worker, ni Client nisu prijavili ništa. Probni program koji namerno ne oslobodi memoriju bio je prijavljen, dakle provera radi. Ova provera je rađena pre poslednje izmene ispisa u komandi `s`, koja ne zauzima memoriju.
+U Debug verziji program na kraju ispisuje memoriju koja nije oslobođena (`_CRTDBG_LEAK_CHECK_DF`). Ni Scheduler, ni Worker, ni Client nisu prijavili ništa. Probni program koji namerno ne oslobodi memoriju bio je prijavljen, dakle provera radi. Provera je ponovljena 22.12.2026. na konačnoj verziji koda, sa istim rezultatom.
 
 ## 6. Performance Monitor
 
@@ -178,19 +178,45 @@ Debugger je priključen na Scheduler dok radi, pre i posle stress testa.
 
 Oba imaju jednako zadataka, pa je izabran sledeći posle poslednjeg, ukrug: posle [1] dolazi [0]. Kada je debugger otkačen, Client je dobio rezultat i Scheduler je normalno nastavio rad.
 
-## 8. Šta još nije izmereno
+## 8. VS Profiler i PerfView
 
-| Alat | Šta treba dodati | Uputstvo |
+Snimljeno sa 4 Worker-a po 4 niti, u Release verziji. Slike su u projektnoj dokumentaciji, odeljak 4.10.
+
+### 8.1 VS Profiler
+
+| Proces | Test | Tačnih | Najskuplje funkcije (Self CPU) |
+|---|---|---|---|
+| Scheduler | 100 klijenata × 1.500 kratkih zadataka | 150.000/150.000 | `send` 36,11%, `select` 25,45%, `recv` 14,74%, `WaitForMultipleObjects` 3,87%, `ReleaseSemaphore` 3,76% |
+| Worker | 20 klijenata × 6 dugih zadataka | 120/120 | `Worker::ExecuteJob` 99,77% |
+
+VS je za sistemske funkcije prikazao samo adrese, pa su imena određena WinDbg-om (komanda `ln`).
+
+### 8.2 PerfView
+
+| Proces | Test | Tačnih | Najskuplje funkcije |
+|---|---|---|---|
+| Scheduler | 100 klijenata × 400 kratkih zadataka | 40.000/40.000 | `send` 53,3%, `select` 25,6%, `recv` 4,9%; sav kod Scheduler-a zajedno 4,2% |
+| Worker | 20 klijenata × 6 dugih zadataka | 120/120 | `Worker::ExecuteJob` 99,1%; četiri niti pool-a dele posao 23,0–27,2% |
+
+Thread Time za Scheduler, tokom 5,32 s koliko je test trajao:
+
+| Nit | Radi | Čeka |
 |---|---|---|
-| Performance Monitor | snimak ekrana grafika (brojevi su u poglavlju 6) | „Uputstvo za VS Profiler i Performance Monitor“, deo 2 |
-| VS Profiler | grafik CPU i Top Functions, za Scheduler i za Worker | „Uputstvo za VS Profiler i Performance Monitor“, deo 1 |
-| PerfView | By Name za Scheduler i Worker, CallTree iz Thread Time za Scheduler | „Uputstvo za PerfView i WinDbg“, deo 1 |
+| TK | 66,0% | 34,0% |
+| TW | 45,8% | 54,2% |
+| TD | 30,9% | 69,1% |
+| TR | 29,9% | 70,1% |
+
+**Zaključak:** Scheduler najviše vremena troši na mrežu, a ne na strukture podataka. Worker skoro sve vreme računa.
+
+**Ograničenje:** PerfView usporava sistem, jer beleži svako buđenje niti (7.514 zadataka/s umesto oko 40.100). Zato se iz njega čita odnos među nitima i funkcijama, a ne brzina.
 
 ## 9. Zaključak
 
 - Svi rezultati u svim testovima su tačni, i kada se Worker-i gase usred posla.
 - Scheduler obradi oko 40.100 kratkih zadataka u sekundi, uz prosečno kašnjenje od 2,2 ms.
 - Kod dugih zadataka posao je ravnomerno podeljen, a procesor potpuno iskorišćen.
+- Kod kratkih zadataka najviše koštaju `send`, `select` i `recv`, a mape i redovi skoro ništa.
 - Memorija, niti i handle-ovi ne rastu sa brojem obrađenih zadataka.
 
 ## 10. Izvorni podaci
