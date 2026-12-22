@@ -1,0 +1,197 @@
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   EnableRedirectToV8JsProvider : false
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.015 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 30
+
+Microsoft (R) Windows Debugger Version 10.0.26100.7175 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+*** wait with pending attach
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Symbols*https://msdl.microsoft.com/download/symbols
+OK                                             C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release
+Symbol search path is: srv*C:\Symbols*https://msdl.microsoft.com/download/symbols;C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release
+Executable search path is: 
+ModLoad: 00007ff7`2df40000 00007ff7`2df4c000   C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release\Scheduler.exe
+ModLoad: 00007ffd`dfe90000 00007ffd`e0088000   C:\WINDOWS\SYSTEM32\ntdll.dll
+ModLoad: 00007ffd`df680000 00007ffd`df742000   C:\WINDOWS\System32\KERNEL32.DLL
+ModLoad: 00007ffd`dd960000 00007ffd`ddc56000   C:\WINDOWS\System32\KERNELBASE.dll
+ModLoad: 00007ffd`df970000 00007ffd`df9db000   C:\WINDOWS\System32\WS2_32.dll
+ModLoad: 00007ffd`df560000 00007ffd`df680000   C:\WINDOWS\System32\RPCRT4.dll
+ModLoad: 00007ffd`ddc60000 00007ffd`ddd60000   C:\WINDOWS\System32\ucrtbase.dll
+ModLoad: 00007ffd`c1160000 00007ffd`c117e000   C:\WINDOWS\SYSTEM32\VCRUNTIME140.dll
+ModLoad: 00007ffd`dcc40000 00007ffd`dccaa000   C:\WINDOWS\system32\mswsock.dll
+(1924.4888): Break instruction exception - code 80000003 (first chance)
+ntdll!DbgBreakPoint:
+00007ffd`dff310d0 cc              int     3
+0:008> .echo ==== NITI
+==== NITI
+0:008> ~
+   0  Id: 1924.f74 Suspend: 1 Teb: 00000063`19640000 Unfrozen
+   1  Id: 1924.2f18 Suspend: 1 Teb: 00000063`19642000 Unfrozen
+   2  Id: 1924.41c8 Suspend: 1 Teb: 00000063`19644000 Unfrozen
+   3  Id: 1924.d40 Suspend: 1 Teb: 00000063`19646000 Unfrozen
+   4  Id: 1924.1f30 Suspend: 1 Teb: 00000063`19648000 Unfrozen
+   5  Id: 1924.2cbc Suspend: 1 Teb: 00000063`1964a000 Unfrozen
+   6  Id: 1924.4660 Suspend: 1 Teb: 00000063`1964c000 Unfrozen
+   7  Id: 1924.4994 Suspend: 1 Teb: 00000063`1964e000 Unfrozen
+.  8  Id: 1924.4888 Suspend: 1 Teb: 00000063`19650000 Unfrozen
+0:008> .echo ==== STEKOVI
+==== STEKOVI
+0:008> ~*k
+
+   0  Id: 1924.f74 Suspend: 1 Teb: 00000063`19640000 Unfrozen
+Child-SP          RetAddr               Call Site
+00000063`195fedf8 00007ffd`dd98dc43     ntdll!NtReadFile+0x14
+00000063`195fee00 00007ffd`ddc784a9     KERNELBASE!ReadFile+0x73
+00000063`195fee80 00007ffd`ddc78342     ucrtbase!_read_nolock+0x119
+00000063`195fef20 00007ffd`ddc781b0     ucrtbase!_read+0xa2
+00000063`195fef60 00007ffd`ddcd4fec     ucrtbase!common_refill_and_read_nolock<char>+0x70
+*** WARNING: Unable to verify checksum for C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release\Scheduler.exe
+00000063`195fef90 00007ff7`2df41387     ucrtbase!common_fgets<char>+0xa0
+00000063`195feff0 00007ff7`2df44290     Scheduler!main+0x317
+(Inline Function) --------`--------     Scheduler!invoke_main+0x22
+00000063`195ffbd0 00007ffd`df697374     Scheduler!__scrt_common_main_seh+0x10c
+00000063`195ffc10 00007ffd`dfedcc91     KERNEL32!BaseThreadInitThunk+0x14
+00000063`195ffc40 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+   1  Id: 1924.2f18 Suspend: 1 Teb: 00000063`19642000 Unfrozen
+Child-SP          RetAddr               Call Site
+00000063`198ffb58 00007ffd`dfedd407     ntdll!NtWaitForWorkViaWorkerFactory+0x14
+00000063`198ffb60 00007ffd`df697374     ntdll!TppWorkerThread+0x2f7
+00000063`198ffe60 00007ffd`dfedcc91     KERNEL32!BaseThreadInitThunk+0x14
+00000063`198ffe90 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+   2  Id: 1924.41c8 Suspend: 1 Teb: 00000063`19644000 Unfrozen
+Child-SP          RetAddr               Call Site
+00000063`199ff738 00007ffd`dfedd407     ntdll!NtWaitForWorkViaWorkerFactory+0x14
+00000063`199ff740 00007ffd`df697374     ntdll!TppWorkerThread+0x2f7
+00000063`199ffa40 00007ffd`dfedcc91     KERNEL32!BaseThreadInitThunk+0x14
+00000063`199ffa70 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+   3  Id: 1924.d40 Suspend: 1 Teb: 00000063`19646000 Unfrozen
+Child-SP          RetAddr               Call Site
+00000063`19aff538 00007ffd`dfedd407     ntdll!NtWaitForWorkViaWorkerFactory+0x14
+00000063`19aff540 00007ffd`df697374     ntdll!TppWorkerThread+0x2f7
+00000063`19aff840 00007ffd`dfedcc91     KERNEL32!BaseThreadInitThunk+0x14
+00000063`19aff870 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+   4  Id: 1924.1f30 Suspend: 1 Teb: 00000063`19648000 Unfrozen
+Child-SP          RetAddr               Call Site
+00000063`19bfe4c8 00007ffd`dcc4fd0b     ntdll!NtDeviceIoControlFile+0x14
+00000063`19bfe4d0 00007ffd`df9816f7     mswsock!WSPSelect+0x52b
+00000063`19bfe680 00007ff7`2df41eb4     WS2_32!select+0x137
+00000063`19bfe760 00007ff7`2df41d29     Scheduler!Scheduler::RunClientThread+0x154
+00000063`19bff7f0 00007ffd`df697374     Scheduler!Scheduler::ClientThreadMain+0x9
+00000063`19bff820 00007ffd`dfedcc91     KERNEL32!BaseThreadInitThunk+0x14
+00000063`19bff850 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+   5  Id: 1924.2cbc Suspend: 1 Teb: 00000063`1964a000 Unfrozen
+Child-SP          RetAddr               Call Site
+00000063`19cffb18 00007ffd`dd9b0d00     ntdll!NtWaitForMultipleObjects+0x14
+00000063`19cffb20 00007ffd`dd9b0bfe     KERNELBASE!WaitForMultipleObjectsEx+0xf0
+00000063`19cffe10 00007ff7`2df427ab     KERNELBASE!WaitForMultipleObjects+0xe
+(Inline Function) --------`--------     Scheduler!BlockingQueue::Pop+0x2b
+00000063`19cffe50 00007ff7`2df41d39     Scheduler!Scheduler::RunDispatchThread+0x5b
+00000063`19cffef0 00007ffd`df697374     Scheduler!Scheduler::DispatchThreadMain+0x9
+00000063`19cfff20 00007ffd`dfedcc91     KERNEL32!BaseThreadInitThunk+0x14
+00000063`19cfff50 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+   6  Id: 1924.4660 Suspend: 1 Teb: 00000063`1964c000 Unfrozen
+Child-SP          RetAddr               Call Site
+00000063`19dfe4b8 00007ffd`df982c10     WS2_32!Prolog_v2
+00000063`19dfe4c0 00007ffd`dcc48d2e     WS2_32!WPUQueryBlockingCallback+0x40
+00000063`19dfe520 00007ffd`dcc5003e     mswsock!SockWaitForSingleObject+0x1de
+00000063`19dfe5c0 00007ffd`df9816f7     mswsock!WSPSelect+0x85e
+00000063`19dfe770 00007ff7`2df42b1b     WS2_32!select+0x137
+00000063`19dfe850 00007ff7`2df41d49     Scheduler!Scheduler::RunWorkerThread+0x13b
+00000063`19dff8f0 00007ffd`df697374     Scheduler!Scheduler::WorkerThreadMain+0x9
+00000063`19dff920 00007ffd`dfedcc91     KERNEL32!BaseThreadInitThunk+0x14
+00000063`19dff950 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+   7  Id: 1924.4994 Suspend: 1 Teb: 00000063`1964e000 Unfrozen
+Child-SP          RetAddr               Call Site
+00000063`19eff498 00007ffd`dd9b0d00     ntdll!NtWaitForMultipleObjects+0x14
+00000063`19eff4a0 00007ffd`dd9b0bfe     KERNELBASE!WaitForMultipleObjectsEx+0xf0
+00000063`19eff790 00007ff7`2df42531     KERNELBASE!WaitForMultipleObjects+0xe
+(Inline Function) --------`--------     Scheduler!BlockingQueue::Pop+0x31
+00000063`19eff7d0 00007ff7`2df41d59     Scheduler!Scheduler::RunResultThread+0x61
+00000063`19eff870 00007ffd`df697374     Scheduler!Scheduler::ResultThreadMain+0x9
+00000063`19eff8a0 00007ffd`dfedcc91     KERNEL32!BaseThreadInitThunk+0x14
+00000063`19eff8d0 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+#  8  Id: 1924.4888 Suspend: 1 Teb: 00000063`19650000 Unfrozen
+Child-SP          RetAddr               Call Site
+00000063`19fffe38 00007ffd`dff5cb3e     ntdll!DbgBreakPoint
+00000063`19fffe40 00007ffd`df697374     ntdll!DbgUiRemoteBreakin+0x4e
+00000063`19fffe70 00007ffd`dfedcc91     KERNEL32!BaseThreadInitThunk+0x14
+00000063`19fffea0 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+0:008> .echo ==== RUNAWAY
+==== RUNAWAY
+0:008> !runaway
+ User Mode Time
+  Thread       Time
+    8:4888     0 days 0:00:00.000
+    7:4994     0 days 0:00:00.000
+    6:4660     0 days 0:00:00.000
+    5:2cbc     0 days 0:00:00.000
+    4:1f30     0 days 0:00:00.000
+    3:d40      0 days 0:00:00.000
+    2:41c8     0 days 0:00:00.000
+    1:2f18     0 days 0:00:00.000
+    0:f74      0 days 0:00:00.000
+0:008> .echo ==== HANDLE
+==== HANDLE
+0:008> !handle 0 0
+59 Handles
+Type           	Count
+None           	4
+Event          	14
+File           	11
+Directory      	2
+Mutant         	1
+Semaphore      	4
+Key            	5
+Thread         	7
+IoCompletion   	2
+TpWorkerFactory	2
+ALPC Port      	1
+WaitCompletionPacket	6
+0:008> .echo ==== LOCKS
+==== LOCKS
+0:008> !locks
+
+Scanned 3 critical sections
+0:008> qd
+quit:
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\atlmfc.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\ObjectiveC.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\concurrency.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\cpp_rest.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\stl.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Data.Json.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Media.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\windows.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\winrt.natvis'

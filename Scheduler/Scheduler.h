@@ -28,6 +28,7 @@ const int MAX_CLIENTS = FD_SETSIZE - 1;
 class Scheduler
 {
 public:
+    /* Samo postavlja pocetne vrednosti; resurse zauzima Start. */
     Scheduler();
 
     /* Otvara sokete, pravi strukture i pokrece niti. Ako ne uspe, sve pocisti i vrati false. */
@@ -46,18 +47,44 @@ private:
     static DWORD WINAPI WorkerThreadMain(LPVOID param);   /* TW */
     static DWORD WINAPI ResultThreadMain(LPVOID param);   /* TR */
 
-    /* SchedulerClients.cpp */
+    /* ---------- SchedulerClients.cpp ---------- */
+
+    /* (TK) Petlja: select, prihvatanje klijenata i obrada njihovih poruka. */
     void RunClientThread();
+
+    /* (TK) Prihvata novu vezu i upisuje klijenta u mapu klijenata. */
     void AcceptClient();
+
+    /* (TK) Prima i obradjuje jednu poruku (TASK ili ACK).
+       Vraca false ako klijenta treba ukloniti (zatvorena veza ili greska). */
     bool HandleClientMessage(ClientEntry* c);
+
+    /* (TK) Uklanja klijenta iz mape, zatvara mu soket i oslobadja ga. */
     void RemoveClient(ClientEntry* c);
+
+    /* (TR) Petlja: skida rezultate iz reda rezultata i salje ih klijentima. */
     void RunResultThread();
 
-    /* SchedulerWorkers.cpp */
+    /* ---------- SchedulerWorkers.cpp ---------- */
+
+    /* (TD) Petlja: skida zadatke iz reda zadataka i dodeljuje ih Worker-ima. */
     void RunDispatchThread();
+
+    /* (TW) Petlja: select, prihvatanje Worker-a i obrada njihovih poruka. */
     void RunWorkerThread();
+
+    /* (TW) Prihvata novu vezu i dodaje Worker-a u niz (jos nije prijavljen). */
     void AcceptWorker();
+
+    /* (TW) Prima i obradjuje jednu poruku (REGISTER, ACK ili RESULT).
+       Vraca false ako Worker-a treba ukloniti (zatvorena veza ili greska). */
     bool HandleWorkerMessage(WorkerEntry* w);
+
+    /* (TD) Upisuje u zapis zadatka kom Worker-u je dodeljen (AssignHandler). */
+    static void AssignTask(uint32_t taskId, uint32_t workerId, void* context);
+
+    /* (TW) Vraca u red sve zadatke uklonjenog Worker-a. Vraca koliko ih je bilo. */
+    LONG RequeueTasks(uint32_t workerId);
 
     /* Da li je zatrazeno gasenje. */
     bool IsStopping() const;

@@ -122,16 +122,18 @@ LONG WorkerList::Remove(WorkerEntry* w)
     return lost;
 }
 
-DispatchResult WorkerList::Dispatch(const Task& task, uint32_t* workerId, LONG* activeAfter)
+DispatchResult WorkerList::Dispatch(const Task& task, AssignHandler onAssign, void* context,
+                                    uint32_t* workerId, LONG* activeAfter)
 {
     AcquireSRWLockShared(&lock_);
 
     /* lastIndex_ menja samo TD (ovde) i TW (Remove, pod iskljucivim lock-om),
-       pa citanje i upis pod deljenim lock-om nisu u trci. */
+       pa TD sme da ga cita bez Interlocked. Upisuje ga atomicno, jer ga PrintStatus
+       cita iz druge niti, takodje pod deljenim lock-om. */
     int best = -1;
     for (int k = 0; k < count_; k++)
     {
-        int i = (lastIndex_ + 1 + k) % count_; /* krecemo od sledeceg posle poslednjeg, ukrug */
+        int i = (int)(lastIndex_ + 1 + k) % count_; /* krecemo od sledeceg posle poslednjeg, ukrug */
         WorkerEntry* w = workers_[i];
         if (AtomicRead(&w->usable) == 0)
             continue;
@@ -147,8 +149,9 @@ DispatchResult WorkerList::Dispatch(const Task& task, uint32_t* workerId, LONG* 
     }
 
     WorkerEntry* w = workers_[best];
-    lastIndex_ = best;
+    InterlockedExchange(&lastIndex_, best);
     LONG active = InterlockedIncrement(&w->activeTasks);
+    onAssign(task.taskId, w->id, context);
 
     EnterCriticalSection(&w->sendLock);
     bool sent = ProtoSendTask(w->socket, task);
@@ -159,6 +162,8 @@ DispatchResult WorkerList::Dispatch(const Task& task, uint32_t* workerId, LONG* 
         /* Worker verovatno vise nije tu. Ne biramo ga dok ga TW ne ukloni. */
         InterlockedDecrement(&w->activeTasks);
         InterlockedExchange(&w->usable, 0);
+        /* TD ce ovaj zadatak sam poslati drugom, pa TW ne sme da ga vrati u red. */
+        onAssign(task.taskId, 0, context);
     }
 
     *workerId = w->id;
@@ -166,6 +171,12 @@ DispatchResult WorkerList::Dispatch(const Task& task, uint32_t* workerId, LONG* 
     ReleaseSRWLockShared(&lock_);
 
     return sent ? DISPATCH_OK : DISPATCH_SEND_FAILED;
+}
+
+void WorkerList::SendShutdown()
+{
+    for (int i = 0; i < count_; i++)
+        ProtoSendEmpty(workers_[i]->socket, MSG_SHUTDOWN); /* ako ne uspe, veza se svakako zatvara */
 }
 
 void WorkerList::AddSocketsToSet(fd_set* set)
@@ -200,6 +211,11 @@ int WorkerList::Count()
 void WorkerList::PrintStatus()
 {
     AcquireSRWLockShared(&lock_);
+
+    /* TD moze da menja lastIndex_ dok traje ispis (i on drzi deljeni lock). Zato se cita
+       samo jednom: inace bi u istom ispisu dva Worker-a mogla da budu oznacena, ili nijedan. */
+    LONG last = AtomicRead(&lastIndex_);
+
     printf("Worker-a: %d\n", count_);
     for (int i = 0; i < count_; i++)
     {
@@ -207,7 +223,7 @@ void WorkerList::PrintStatus()
         printf("  Worker %u: aktivnih %ld, zavrsenih %ld%s%s\n",
                w->id, AtomicRead(&w->activeTasks), AtomicRead(&w->completedTasks),
                w->id == 0 ? " (nije prijavljen)" : "",
-               i == lastIndex_ ? "  <- poslednji izabran" : "");
+               i == last ? "  <- poslednji izabran" : "");
     }
     ReleaseSRWLockShared(&lock_);
 }

@@ -41,15 +41,13 @@
   <rect x="290" y="270" width="170" height="100" rx="6" fill="#fff" stroke="#888"/>
   <text x="375" y="293" text-anchor="middle" font-size="12" font-weight="bold">HashMap klijenata</text>
   <text x="375" y="313" text-anchor="middle" font-size="11">id → soket, kritična</text>
-  <text x="375" y="329" text-anchor="middle" font-size="11">sekcija soketa,</text>
-  <text x="375" y="345" text-anchor="middle" font-size="11">čeka rezultat</text>
+  <text x="375" y="329" text-anchor="middle" font-size="11">sekcija soketa</text>
   <text x="375" y="362" text-anchor="middle" font-size="10" fill="#666">SRW lock</text>
 
   <rect x="490" y="270" width="150" height="100" rx="6" fill="#fff" stroke="#888"/>
   <text x="565" y="293" text-anchor="middle" font-size="12" font-weight="bold">HashMap zadataka</text>
   <text x="565" y="313" text-anchor="middle" font-size="11">id → klijent, Worker,</text>
-  <text x="565" y="329" text-anchor="middle" font-size="11">operacija, start, end,</text>
-  <text x="565" y="345" text-anchor="middle" font-size="11">stanje</text>
+  <text x="565" y="329" text-anchor="middle" font-size="11">operacija, start, end</text>
   <text x="565" y="362" text-anchor="middle" font-size="10" fill="#666">kritična sekcija</text>
 
   <rect x="670" y="270" width="170" height="100" rx="6" fill="#fff" stroke="#888"/>
@@ -84,7 +82,6 @@
     <line x1="690" y1="190" x2="615" y2="270"/>
     <line x1="755" y1="190" x2="755" y2="270"/>
     <line x1="375" y1="480" x2="375" y2="370"/>
-    <line x1="440" y1="480" x2="515" y2="370"/>
     <line x1="690" y1="480" x2="615" y2="370"/>
     <line x1="755" y1="480" x2="755" y2="370"/>
   </g>

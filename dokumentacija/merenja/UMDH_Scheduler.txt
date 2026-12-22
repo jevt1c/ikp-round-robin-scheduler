@@ -1,0 +1,44 @@
+// Debug library initialized ...
+7FF72DF40000-7FF72DF4BFFF DBGHELP: Scheduler - private symbols & lines 
+        C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release\Scheduler.pdb
+7FFDDFE90000-7FFDE0087FFF DBGHELP: ntdll - public symbols  
+        C:\Symbols\ntdll.pdb\180BF1B90AA75697D0EFEA5E5630AC7E1\ntdll.pdb
+7FFDDF680000-7FFDDF741FFF DBGHELP: KERNEL32 - public symbols  
+        C:\Symbols\kernel32.pdb\E02F64ED8DA50EC6E7691C0AC0BC25781\kernel32.pdb
+7FFDDD960000-7FFDDDC55FFF DBGHELP: KERNELBASE - public symbols  
+        C:\Symbols\kernelbase.pdb\53B51385668728BA4297C9C78EEC92DD1\kernelbase.pdb
+7FFDDF970000-7FFDDF9DAFFF DBGHELP: WS2_32 - public symbols  
+        C:\Symbols\ws2_32.pdb\C4AF2923BB8706346F027C3A7631E89F1\ws2_32.pdb
+7FFDDF560000-7FFDDF67FFFF DBGHELP: RPCRT4 - public symbols  
+        C:\Symbols\rpcrt4.pdb\E7ADF238DDAFCEAEC2448239DE608C701\rpcrt4.pdb
+7FFDDDC60000-7FFDDDD5FFFF DBGHELP: ucrtbase - public symbols  
+        C:\Symbols\ucrtbase.pdb\5C4F64BF99F5FDEC7295CAB05A30010D1\ucrtbase.pdb
+7FFDC1160000-7FFDC117DFFF DBGHELP: VCRUNTIME140 - private symbols & lines 
+        C:\Symbols\vcruntime140.amd64.pdb\724C8CA145D5E1813863A893D4FED39E1\vcruntime140.amd64.pdb
+7FFDDCC40000-7FFDDCCA9FFF DBGHELP: mswsock - public symbols  
+        C:\Symbols\mswsock.pdb\9B5D641932979B8F64E2086379CBDBD81\mswsock.pdb
+//                                                                          
+// Each log entry has the following syntax:                                 
+//                                                                          
+// + BYTES_DELTA (NEW_BYTES - OLD_BYTES) NEW_COUNT allocs BackTrace TRACEID 
+// + COUNT_DELTA (NEW_COUNT - OLD_COUNT) BackTrace TRACEID allocations      
+//     ... stack trace ...                                                  
+//                                                                          
+// where:                                                                   
+//                                                                          
+//     BYTES_DELTA - increase in bytes between before and after log         
+//     NEW_BYTES - bytes in after log                                       
+//     OLD_BYTES - bytes in before log                                      
+//     COUNT_DELTA - increase in allocations between before and after log   
+//     NEW_COUNT - number of allocations in after log                       
+//     OLD_COUNT - number of allocations in before log                      
+//     TRACEID - decimal index of the stack trace in the trace database     
+//         (can be used to search for allocation instances in the original  
+//         UMDH logs).                                                      
+//                                                                          
+
+
++     7e0 ( 191f1 - 18a11)     eb allocs	BackTrace0
++       a (    eb -    e1)	BackTrace0	allocations
+
+Total increase ==    7e0 requested +    160 overhead =    940

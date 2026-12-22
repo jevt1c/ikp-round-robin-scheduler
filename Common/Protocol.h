@@ -100,8 +100,13 @@ struct WireAck
  * Ako na isti soket salje vise niti, pozivalac mora da drzi kriticnu sekciju tog soketa.
  */
 
+/* Salje TASK: zadatak koji treba izracunati. */
 bool ProtoSendTask(SOCKET s, const Task& task);
+
+/* Salje RESULT: rezultat zadatka. */
 bool ProtoSendResult(SOCKET s, const Result& result);
+
+/* Salje ACK: potvrda da je poruka tipa ackedType primljena. */
 bool ProtoSendAck(SOCKET s, uint8_t ackedType, uint32_t taskId);
 
 /* Poruka bez sadrzaja: MSG_REGISTER ili MSG_SHUTDOWN. */
@@ -115,6 +120,8 @@ int ProtoReceive(SOCKET s, Message* out);
 /* Ime tipa poruke, za ispis. */
 const char* ProtoTypeName(uint8_t type);
 
-/* 64-bitna vrednost iz redosleda racunara u mrezni i nazad. */
+/* 64-bitna vrednost iz redosleda bajtova racunara u mrezni. */
 uint64_t HostToNet64(uint64_t v);
+
+/* 64-bitna vrednost iz mreznog redosleda bajtova u redosled racunara. */
 uint64_t NetToHost64(uint64_t v);

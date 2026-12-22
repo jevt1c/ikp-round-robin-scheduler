@@ -24,14 +24,17 @@ enum RequestStatus
 class Client
 {
 public:
+    /* Klijent jos nije povezan. */
     Client();
 
+    /* Povezuje se na Scheduler. Vraca false ako ne uspe. */
     bool Connect(const char* ip, unsigned short port);
 
     /* Tok: TASK -> ceka ACK(TASK) -> ceka RESULT -> salje ACK(RESULT).
        U *taskId upisuje id koji je dodelio Scheduler, a u *value rezultat. */
     RequestStatus SendTask(const Task& task, uint32_t* taskId, int64_t* value);
 
+    /* Zatvara vezu. Bezbedno i ako veza ne postoji. */
     void Close();
 
 private:

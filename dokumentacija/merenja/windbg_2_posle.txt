@@ -1,0 +1,107 @@
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   EnableRedirectToV8JsProvider : false
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.016 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 30
+
+Microsoft (R) Windows Debugger Version 10.0.26100.7175 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+*** wait with pending attach
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Symbols*https://msdl.microsoft.com/download/symbols
+OK                                             C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release
+Symbol search path is: srv*C:\Symbols*https://msdl.microsoft.com/download/symbols;C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release
+Executable search path is: 
+ModLoad: 00007ff7`2df40000 00007ff7`2df4c000   C:\Users\Nikola\Desktop\ikp-scheduler\x64\Release\Scheduler.exe
+ModLoad: 00007ffd`dfe90000 00007ffd`e0088000   C:\WINDOWS\SYSTEM32\ntdll.dll
+ModLoad: 00007ffd`df680000 00007ffd`df742000   C:\WINDOWS\System32\KERNEL32.DLL
+ModLoad: 00007ffd`dd960000 00007ffd`ddc56000   C:\WINDOWS\System32\KERNELBASE.dll
+ModLoad: 00007ffd`df970000 00007ffd`df9db000   C:\WINDOWS\System32\WS2_32.dll
+ModLoad: 00007ffd`df560000 00007ffd`df680000   C:\WINDOWS\System32\RPCRT4.dll
+ModLoad: 00007ffd`ddc60000 00007ffd`ddd60000   C:\WINDOWS\System32\ucrtbase.dll
+ModLoad: 00007ffd`c1160000 00007ffd`c117e000   C:\WINDOWS\SYSTEM32\VCRUNTIME140.dll
+ModLoad: 00007ffd`dcc40000 00007ffd`dccaa000   C:\WINDOWS\system32\mswsock.dll
+(1924.1dc0): Break instruction exception - code 80000003 (first chance)
+ntdll!DbgBreakPoint:
+00007ffd`dff310d0 cc              int     3
+0:008> .echo ==== NITI
+==== NITI
+0:008> ~
+   0  Id: 1924.f74 Suspend: 1 Teb: 00000063`19640000 Unfrozen
+   1  Id: 1924.2f18 Suspend: 1 Teb: 00000063`19642000 Unfrozen
+   2  Id: 1924.41c8 Suspend: 1 Teb: 00000063`19644000 Unfrozen
+   3  Id: 1924.d40 Suspend: 1 Teb: 00000063`19646000 Unfrozen
+   4  Id: 1924.1f30 Suspend: 1 Teb: 00000063`19648000 Unfrozen
+   5  Id: 1924.2cbc Suspend: 1 Teb: 00000063`1964a000 Unfrozen
+   6  Id: 1924.4660 Suspend: 1 Teb: 00000063`1964c000 Unfrozen
+   7  Id: 1924.4994 Suspend: 1 Teb: 00000063`1964e000 Unfrozen
+.  8  Id: 1924.1dc0 Suspend: 1 Teb: 00000063`19652000 Unfrozen
+0:008> .echo ==== RUNAWAY
+==== RUNAWAY
+0:008> !runaway
+ User Mode Time
+  Thread       Time
+    4:1f30     0 days 0:00:00.031
+    7:4994     0 days 0:00:00.015
+    6:4660     0 days 0:00:00.015
+    5:2cbc     0 days 0:00:00.015
+    8:1dc0     0 days 0:00:00.000
+    3:d40      0 days 0:00:00.000
+    2:41c8     0 days 0:00:00.000
+    1:2f18     0 days 0:00:00.000
+    0:f74      0 days 0:00:00.000
+0:008> .echo ==== HANDLE
+==== HANDLE
+0:008> !handle 0 0
+63 Handles
+Type           	Count
+None           	4
+Event          	16
+File           	11
+Directory      	2
+Mutant         	1
+Semaphore      	4
+Key            	5
+Thread         	9
+IoCompletion   	2
+TpWorkerFactory	2
+ALPC Port      	1
+WaitCompletionPacket	6
+0:008> .echo ==== LOCKS
+==== LOCKS
+0:008> !locks
+
+Scanned 8 critical sections
+0:008> qd
+quit:
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\atlmfc.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\ObjectiveC.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\concurrency.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\cpp_rest.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\stl.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Data.Json.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Media.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\windows.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\winrt.natvis'

@@ -72,6 +72,14 @@ bool Scheduler::Start(unsigned short clientPort, unsigned short workerPort)
     return true;
 }
 
+/* Visitor za HashMap::ForEach: javlja klijentu da se Scheduler gasi. */
+static void SendShutdownToClient(uint32_t key, void* value, void* context)
+{
+    (void)key;
+    (void)context;
+    ProtoSendEmpty(((ClientEntry*)value)->socket, MSG_SHUTDOWN); /* ako ne uspe, veza se svakako zatvara */
+}
+
 void Scheduler::Stop()
 {
     /* 1. Zastavica za kraj. TK i TW je vide posle najvise jednog select timeout-a. */
@@ -94,7 +102,12 @@ void Scheduler::Stop()
         threadCount_ = 0;
     }
 
-    /* 4. Sada nijedna nit ne radi, pa se sve oslobadja bez zakljucavanja. */
+    /* 4. Sada nijedna nit ne radi, pa ne treba zakljucavanje. Salje se tek ovde, a ne na
+          pocetku: inace bi TW video da Worker-i odlaze i vracao njihove zadatke u red. */
+    clients_.ForEach(SendShutdownToClient, NULL);
+    workers_.SendShutdown();
+
+    /* 5. Zatvara sokete i oslobadja sve. */
     Cleanup();
 }
 

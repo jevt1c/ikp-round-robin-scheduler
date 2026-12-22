@@ -112,8 +112,8 @@ Slika: `dizajn_v2.svg`
 |---|---|---|---|
 | Proširivi kružni bafer zadataka | Scheduler | zadaci koji čekaju dodelu | FIFO red između TK i TD; proširiv da TK nikad ne čeka |
 | Proširivi kružni bafer rezultata | Scheduler | rezultati koji čekaju slanje klijentu | FIFO red između TW i TR |
-| HashMap zadataka (id → zadatak) | Scheduler | id, id klijenta, id Worker-a, operacija, start, end, stanje | za svaki `ACK` i `RESULT` traži se zadatak po id-u |
-| HashMap klijenata (id → klijent) | Scheduler | id, soket, kritična sekcija soketa, da li čeka rezultat | TR traži klijenta po id-u |
+| HashMap zadataka (id → zadatak) | Scheduler | id, id klijenta, id Worker-a, operacija, start, end | za svaki `RESULT` traži se zadatak po id-u |
+| HashMap klijenata (id → klijent) | Scheduler | id, soket, kritična sekcija soketa | TR traži klijenta po id-u |
 | Niz Worker-a | Scheduler | id, soket, kritična sekcija soketa, broj aktivnih zadataka, broj urađenih, da li je aktivan | malo elemenata, uvek se prolazi ceo (Round Robin), pristup po indeksu O(1) |
 | Kružni bafer zadataka | Worker | primljeni zadaci | red između TRecv i thread pool-a |
 | Thread pool | Worker | n unapred napravljenih niti (podrazumevano 4) | nit se pravi jednom, a ne za svaki zadatak |
@@ -124,9 +124,9 @@ Sve strukture su samostalno implementirane, bez STL-a, i nalaze se u zajedničko
 
 | Deljeni resurs | Ko pristupa | Zaštita |
 |---|---|---|
-| Kružni bafer zadataka | TK upisuje, TD čita | kritična sekcija + semafor „ima zadataka“ |
+| Kružni bafer zadataka | TK upisuje (i TW kad vraća zadatke), TD čita | kritična sekcija + semafor „ima zadataka“ |
 | Kružni bafer rezultata | TW upisuje, TR čita | kritična sekcija + semafor „ima rezultata“ |
-| HashMap zadataka | TK, TD, TW, TR | kritična sekcija |
+| HashMap zadataka | TK dodaje, TD upisuje kom Worker-u je dodeljen, TW uklanja | kritična sekcija |
 | HashMap klijenata | TK menja, TR čita | SRW lock (više čitalaca, jedan pisac) |
 | Niz Worker-a | TW menja (prijava, odjava), TD čita | SRW lock |
 | Brojač aktivnih zadataka Worker-a | TD povećava, TW smanjuje | `InterlockedIncrement` / `InterlockedDecrement` |
@@ -135,7 +135,7 @@ Sve strukture su samostalno implementirane, bez STL-a, i nalaze se u zajedničko
 | Soket u Worker-u | TRecv (`ACK`), niti pool-a (`RESULT`) | kritična sekcija |
 | Kružni bafer u Worker-u | TRecv upisuje, niti pool-a čitaju | kritična sekcija + semafor |
 
-Pravilo za izbegavanje dead-lock-a: brave se uvek zaključavaju istim redosledom (mapa ili niz, pa soket) i nijedna nit ne čeka semafor dok drži kritičnu sekciju.
+Pravilo za izbegavanje dead-lock-a: brave se uvek zaključavaju istim redosledom (niz Worker-a ili mapa klijenata, pa mapa zadataka ili soket) i nijedna nit ne čeka semafor dok drži kritičnu sekciju.
 
 ---
 
@@ -183,9 +183,9 @@ Sva komunikacija je preko TCP-a. Pošto je TCP tok bajtova, svaka poruka počinj
 
 **Scheduler** (na komandu korisnika):
 1. postavi zastavicu za kraj;
-2. pošalje `SHUTDOWN` svim Worker-ima i klijentima;
-3. probudi TD i TR (`ReleaseSemaphore`); TK i TW to primete jer `select` ima kratak timeout;
-4. sačeka sve niti (`WaitForMultipleObjects`);
+2. probudi TD i TR (event za kraj u redovima); TK i TW to primete jer `select` ima kratak timeout;
+3. sačeka sve niti (`WaitForMultipleObjects`);
+4. pošalje `SHUTDOWN` svim Worker-ima i klijentima (tek sada, da se zadaci Worker-a koji odlaze ne bi vraćali u red tokom gašenja);
 5. zatvori sve sokete, oslobodi sve strukture, `DeleteCriticalSection`, `CloseHandle`, `WSACleanup`.
 
 **Worker** (na `SHUTDOWN` ili komandu korisnika): isto, uz gašenje niti thread pool-a.

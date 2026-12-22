@@ -15,6 +15,7 @@
 class RingBuffer
 {
 public:
+    /* Prazan bafer; memoriju zauzima Init. */
     RingBuffer();
 
     /* Zauzima memoriju za initialCapacity elemenata velicine elemSize bajtova.

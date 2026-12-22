@@ -24,16 +24,10 @@ void Scheduler::RunDispatchThread()
         {
             uint32_t workerId = 0;
             LONG active = 0;
-            DispatchResult r = workers_.Dispatch(task, &workerId, &active);
+            DispatchResult r = workers_.Dispatch(task, AssignTask, this, &workerId, &active);
 
             if (r == DISPATCH_OK)
             {
-                EnterCriticalSection(&tasksLock_);
-                TaskEntry* e = (TaskEntry*)tasks_.Get(task.taskId);
-                if (e != NULL)
-                    e->workerId = workerId;
-                LeaveCriticalSection(&tasksLock_);
-
                 LogPrint("Zadatak %u -> Worker %u (aktivnih: %ld)", task.taskId, workerId, active);
                 break;
             }
@@ -70,6 +64,53 @@ void Scheduler::RunDispatchThread()
     }
 }
 
+void Scheduler::AssignTask(uint32_t taskId, uint32_t workerId, void* context)
+{
+    Scheduler* self = (Scheduler*)context;
+    EnterCriticalSection(&self->tasksLock_);
+    TaskEntry* e = (TaskEntry*)self->tasks_.Get(taskId);
+    if (e != NULL)
+        e->workerId = workerId;
+    LeaveCriticalSection(&self->tasksLock_);
+}
+
+/* Kontekst za RequeueTask. */
+struct RequeueContext
+{
+    uint32_t       workerId;
+    BlockingQueue* queue;
+    LONG           count;
+};
+
+/* Visitor: zadatak uklonjenog Worker-a vraca u red zadataka. */
+static void RequeueTask(uint32_t key, void* value, void* context)
+{
+    (void)key;
+    RequeueContext* rc = (RequeueContext*)context;
+    TaskEntry* e = (TaskEntry*)value;
+    if (e->workerId != rc->workerId)
+        return;
+
+    e->workerId = 0; /* ponovo ceka u redu */
+    if (rc->queue->Push(&e->task))
+        rc->count++;
+    else
+        LogPrint("Zadatak %u nije vracen u red: nema memorije.", e->task.taskId);
+}
+
+LONG Scheduler::RequeueTasks(uint32_t workerId)
+{
+    /* id 0 ima Worker koji se nije ni prijavio, ali i svi zadaci koji cekaju u redu. */
+    if (workerId == 0)
+        return 0;
+
+    RequeueContext rc = { workerId, &taskQueue_, 0 };
+    EnterCriticalSection(&tasksLock_);
+    tasks_.ForEach(RequeueTask, &rc);
+    LeaveCriticalSection(&tasksLock_);
+    return rc.count;
+}
+
 void Scheduler::RunWorkerThread()
 {
     WorkerEntry* ready[MAX_WORKERS];
@@ -103,8 +144,10 @@ void Scheduler::RunWorkerThread()
             {
                 uint32_t id = w->id;
                 LONG lost = workers_.Remove(w); /* posle ovoga w ne postoji */
-                if (lost > 0)
-                    LogPrint("Worker %u uklonjen; imao je %ld nezavrsenih zadataka.", id, lost);
+                LONG requeued = RequeueTasks(id);
+                if (lost > 0 || requeued > 0)
+                    LogPrint("Worker %u uklonjen; imao je %ld nezavrsenih zadataka, vraceno u red: %ld.",
+                             id, lost, requeued);
                 else
                     LogPrint("Worker %u uklonjen.", id);
             }
