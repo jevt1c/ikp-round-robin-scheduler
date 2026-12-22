@@ -230,5 +230,5 @@ Fajlovi su u folderu `merenja`:
 | `UMDH_Scheduler_2_3.txt`, `UMDH_Worker_2_3.txt` | poređenje snimaka 2 i 3 |
 | `skaliranje.csv` | poređenje broja Worker-a i niti |
 | `zauzeca_30_testova.csv`, `memorija_40_testova.csv` | memorija kroz niz uzastopnih testova |
-| `perfmon_brzo.csv` | niti, handle-ovi i Private Bytes, uzorak na oko 30 ms |
+| `perfmon_brzo.csv` | niti, handle-ovi i Private Bytes, uzorak na oko 50 ms |
 | `windbg_1_pre.txt`, `windbg_2_posle.txt`, `windbg_3_dispatch.txt` | ispis debugger-a |
